@@ -7,7 +7,7 @@ import {
 export const BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:8000/api";
 
 // Toggle to `false` at Checkpoint 1 (T+1:30) once Person 1's live endpoints are merged.
-export const USE_MOCK = true;
+export const USE_MOCK = false;
 
 // Stateful in-memory clone for interactive mock mode demos
 let mockStore = structuredClone(mockComplaints);

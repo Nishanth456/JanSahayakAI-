@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: jansahayak-ai-backend
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: python seed.py && uvicorn main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: DATABASE_URL
+        value: sqlite:///./jansahayak.db
+      - key: ENVIRONMENT
+        value: production
+      - key: BOLNA_API_KEY
+        sync: false
+      - key: BOLNA_INBOUND_AGENT_ID
+        sync: false
+      - key: BOLNA_OUTBOUND_AGENT_ID
+        sync: false
+      - key: BOLNA_INBOUND_PHONE
+        sync: false
