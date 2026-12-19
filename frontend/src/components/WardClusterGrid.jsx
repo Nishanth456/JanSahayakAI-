@@ -1,6 +1,7 @@
 import { AlertTriangle, CheckCircle2, Layers, MapPin } from "lucide-react";
 import { WARDS } from "../api/mockData";
 import { getSlaInfo } from "../utils/formatters";
+import TiltCard from "./TiltCard";
 
 export default function WardClusterGrid({ complaints, onSelectWard }) {
   const wards = Array.from(
@@ -45,32 +46,33 @@ export default function WardClusterGrid({ complaints, onSelectWard }) {
 
         const cardTheme =
           riskLevel === "high"
-            ? "border-red-200 bg-gradient-to-br from-white to-red-50/50 hover:border-red-400"
+            ? "border-rose-400/35 hover:border-rose-400/60 shadow-[0_0_30px_-10px_rgba(244,63,94,0.3)]"
             : riskLevel === "medium"
-            ? "border-amber-200 bg-gradient-to-br from-white to-amber-50/50 hover:border-amber-400"
-            : "border-emerald-200 bg-gradient-to-br from-white to-emerald-50/50 hover:border-emerald-400";
+            ? "border-amber-400/35 hover:border-amber-400/60 shadow-[0_0_30px_-10px_rgba(245,158,11,0.25)]"
+            : "border-emerald-400/30 hover:border-emerald-400/60 shadow-[0_0_30px_-10px_rgba(16,185,129,0.25)]";
 
         const badgeTheme =
           riskLevel === "high"
-            ? "bg-red-100 text-red-700"
+            ? "bg-rose-500/20 text-rose-300 border border-rose-400/30"
             : riskLevel === "medium"
-            ? "bg-amber-100 text-amber-800"
-            : "bg-emerald-100 text-emerald-700";
+            ? "bg-amber-500/20 text-amber-300 border border-amber-400/30"
+            : "bg-emerald-500/20 text-emerald-300 border border-emerald-400/30";
 
         return (
-          <button
+          <TiltCard
+            as="button"
             key={ward}
             onClick={() => onSelectWard(ward)}
-            className={`text-left rounded-2xl border p-5 transition hover:shadow-md cursor-pointer space-y-4 ${cardTheme}`}
+            className={`glass-surface text-left rounded-2xl border p-5 cursor-pointer space-y-4 ${cardTheme}`}
           >
             <div className="flex items-start justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <div className="w-9 h-9 rounded-xl bg-white border border-slate-200 flex items-center justify-center shadow-xs">
-                  <MapPin className="w-4 h-4 text-slate-700" />
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-xl bg-white/10 border border-white/15 flex items-center justify-center">
+                  <MapPin className="w-4 h-4 text-cyan-300" />
                 </div>
                 <div>
-                  <h3 className="font-bold text-slate-900">{ward}</h3>
-                  <p className="text-xs text-slate-500">
+                  <h3 className="font-bold text-white">{ward}</h3>
+                  <p className="text-xs text-slate-400">
                     {items.length} total ticket{items.length !== 1 ? "s" : ""}
                   </p>
                 </div>
@@ -83,13 +85,13 @@ export default function WardClusterGrid({ complaints, onSelectWard }) {
             </div>
 
             <div className="grid grid-cols-2 gap-2 text-xs">
-              <div className="bg-white/80 border border-slate-200/70 rounded-xl p-2.5">
-                <div className="text-slate-500">Active</div>
-                <div className="text-lg font-bold text-slate-900">{openCount}</div>
+              <div className="bg-white/[0.04] border border-white/10 rounded-xl p-2.5">
+                <div className="text-slate-400">Active</div>
+                <div className="text-lg font-bold text-white">{openCount}</div>
               </div>
-              <div className="bg-white/80 border border-slate-200/70 rounded-xl p-2.5">
-                <div className="text-slate-500">High/Critical</div>
-                <div className="text-lg font-bold text-slate-900">
+              <div className="bg-white/[0.04] border border-white/10 rounded-xl p-2.5">
+                <div className="text-slate-400">High/Critical</div>
+                <div className="text-lg font-bold text-white">
                   {criticalOrHigh}
                 </div>
               </div>
@@ -97,16 +99,16 @@ export default function WardClusterGrid({ complaints, onSelectWard }) {
 
             <div className="space-y-1.5 text-xs">
               {topCategory && (
-                <div className="flex items-center justify-between text-slate-600">
+                <div className="flex items-center justify-between text-slate-400">
                   <span>Top issue</span>
-                  <span className="font-semibold text-slate-800">
+                  <span className="font-semibold text-slate-100">
                     {topCategory[0]} ({topCategory[1]})
                   </span>
                 </div>
               )}
 
               {incidents.size > 0 && (
-                <div className="flex items-center gap-1.5 text-indigo-700 font-medium">
+                <div className="flex items-center gap-1.5 text-indigo-300 font-medium">
                   <Layers className="w-3.5 h-3.5 shrink-0" />
                   <span className="truncate">
                     {Array.from(incidents).join(", ")}
@@ -115,20 +117,20 @@ export default function WardClusterGrid({ complaints, onSelectWard }) {
               )}
 
               {breachedCount > 0 ? (
-                <div className="flex items-center gap-1.5 text-red-700 font-medium">
+                <div className="flex items-center gap-1.5 text-rose-300 font-medium">
                   <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
                   <span>
                     {breachedCount} SLA breach{breachedCount > 1 ? "es" : ""}
                   </span>
                 </div>
               ) : (
-                <div className="flex items-center gap-1.5 text-emerald-700 font-medium">
+                <div className="flex items-center gap-1.5 text-emerald-300 font-medium">
                   <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
                   <span>No SLA breaches</span>
                 </div>
               )}
             </div>
-          </button>
+          </TiltCard>
         );
       })}
     </div>

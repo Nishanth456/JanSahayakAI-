@@ -7,33 +7,39 @@ export const LANGUAGE_META = {
 };
 
 export const STATUS_STYLES = {
-  Open: "bg-sky-50 text-sky-700 border-sky-200",
-  "In Progress": "bg-amber-50 text-amber-700 border-amber-200",
-  "Resolved - Pending Verification": "bg-indigo-50 text-indigo-700 border-indigo-200",
-  Verified: "bg-emerald-50 text-emerald-700 border-emerald-200",
-  Reopened: "bg-rose-50 text-rose-700 border-rose-200",
-  Escalated: "bg-red-50 text-red-700 border-red-200",
+  Open: "bg-sky-500/15 text-sky-300 border-sky-400/30 shadow-[0_0_12px_rgba(56,189,248,0.15)]",
+  "In Progress":
+    "bg-amber-500/15 text-amber-300 border-amber-400/30 shadow-[0_0_12px_rgba(245,158,11,0.15)]",
+  "Resolved - Pending Verification":
+    "bg-indigo-500/20 text-indigo-300 border-indigo-400/35 shadow-[0_0_12px_rgba(129,140,248,0.18)]",
+  Verified:
+    "bg-emerald-500/15 text-emerald-300 border-emerald-400/35 shadow-[0_0_12px_rgba(16,185,129,0.2)]",
+  Reopened:
+    "bg-rose-500/15 text-rose-300 border-rose-400/35 shadow-[0_0_12px_rgba(244,63,94,0.2)]",
+  Escalated:
+    "bg-red-500/20 text-red-300 border-red-400/40 shadow-[0_0_14px_rgba(239,68,68,0.25)]",
 };
 
 export const SEVERITY_STYLES = {
-  Low: "bg-slate-100 text-slate-700 border-slate-200",
-  Medium: "bg-amber-50 text-amber-700 border-amber-200",
-  High: "bg-orange-50 text-orange-700 border-orange-200",
-  Critical: "bg-red-100 text-red-800 border-red-300",
+  Low: "bg-slate-500/15 text-slate-300 border-slate-400/25",
+  Medium: "bg-amber-500/15 text-amber-300 border-amber-400/30",
+  High: "bg-orange-500/20 text-orange-300 border-orange-400/35",
+  Critical:
+    "bg-red-500/25 text-red-200 border-red-400/45 shadow-[0_0_14px_rgba(239,68,68,0.25)]",
 };
 
 export const CATEGORY_COLORS = {
-  "Water Supply": "bg-blue-500",
-  Sanitation: "bg-emerald-500",
-  Roads: "bg-amber-500",
-  Streetlights: "bg-violet-500",
+  "Water Supply": "bg-gradient-to-r from-cyan-400 to-blue-500 shadow-[0_0_10px_rgba(56,189,248,0.45)]",
+  Sanitation: "bg-gradient-to-r from-emerald-400 to-teal-500 shadow-[0_0_10px_rgba(16,185,129,0.45)]",
+  Roads: "bg-gradient-to-r from-amber-400 to-orange-500 shadow-[0_0_10px_rgba(245,158,11,0.45)]",
+  Streetlights: "bg-gradient-to-r from-violet-400 to-fuchsia-500 shadow-[0_0_10px_rgba(167,139,250,0.45)]",
 };
 
 export const CATEGORY_BADGE_STYLES = {
-  "Water Supply": "bg-blue-50 text-blue-700 border-blue-200",
-  Sanitation: "bg-emerald-50 text-emerald-700 border-emerald-200",
-  Roads: "bg-amber-50 text-amber-700 border-amber-200",
-  Streetlights: "bg-violet-50 text-violet-700 border-violet-200",
+  "Water Supply": "bg-cyan-500/15 text-cyan-300 border-cyan-400/30",
+  Sanitation: "bg-emerald-500/15 text-emerald-300 border-emerald-400/30",
+  Roads: "bg-amber-500/15 text-amber-300 border-amber-400/30",
+  Streetlights: "bg-violet-500/15 text-violet-300 border-violet-400/30",
 };
 
 export function formatRelativeTime(iso) {

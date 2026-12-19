@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { CheckCircle2, Info, AlertTriangle, X } from "lucide-react";
 import { getAnalyticsSummary, getComplaints } from "./api/client";
+import AmbientBackdrop from "./components/AmbientBackdrop";
 import Navbar from "./components/Navbar";
 import CitizenPortal from "./components/CitizenPortal";
 import AdminDashboard from "./components/AdminDashboard";
@@ -84,45 +85,51 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col">
-      <Navbar
-        activeView={activeView}
-        onNavigate={handleNavigate}
-        onOpenSimulate={() => handleOpenSimulate("en")}
-      />
+    <div className="relative min-h-screen bg-[#050814] text-slate-100 flex flex-col">
+      <AmbientBackdrop />
 
-      <main className="flex-1">
-        {activeView === "admin" ? (
-          <AdminDashboard
-            complaints={complaints}
-            summary={summary}
-            loading={loading}
-            error={error}
-            autoRefresh={autoRefresh}
-            lastSynced={lastSynced}
-            onToggleAutoRefresh={() => setAutoRefresh((prev) => !prev)}
-            onManualRefresh={() => fetchAll()}
-            onSelectComplaint={(id) => setSelectedComplaintId(id)}
-          />
-        ) : (
-          <CitizenPortal
-            complaints={complaints}
-            onOpenSimulate={handleOpenSimulate}
-            onSelectComplaint={(id) => setSelectedComplaintId(id)}
-            onMutated={() => fetchAll({ silent: true })}
-            onNotify={notify}
-          />
-        )}
-      </main>
+      <div className="relative z-10 flex flex-col min-h-screen">
+        <Navbar
+          activeView={activeView}
+          onNavigate={handleNavigate}
+          onOpenSimulate={() => handleOpenSimulate("en")}
+        />
 
-      <footer className="border-t border-slate-200 bg-white mt-10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
-          <span>
-            <strong className="text-slate-700">JanSahayak AI</strong> — Multilingual Civic Grievance &amp; Accountability Platform
-          </span>
-          <span>Powered by Bolna.ai · FastAPI · React + Tailwind</span>
-        </div>
-      </footer>
+        <main className="flex-1">
+          {activeView === "admin" ? (
+            <AdminDashboard
+              complaints={complaints}
+              summary={summary}
+              loading={loading}
+              error={error}
+              autoRefresh={autoRefresh}
+              lastSynced={lastSynced}
+              onToggleAutoRefresh={() => setAutoRefresh((prev) => !prev)}
+              onManualRefresh={() => fetchAll()}
+              onSelectComplaint={(id) => setSelectedComplaintId(id)}
+            />
+          ) : (
+            <CitizenPortal
+              complaints={complaints}
+              onOpenSimulate={handleOpenSimulate}
+              onSelectComplaint={(id) => setSelectedComplaintId(id)}
+              onMutated={() => fetchAll({ silent: true })}
+              onNotify={notify}
+            />
+          )}
+        </main>
+
+        <footer className="border-t border-white/10 bg-slate-950/60 backdrop-blur-xl mt-12">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400">
+            <span>
+              <strong className="text-slate-100">JanSahayak AI</strong> — Multilingual Civic Grievance &amp; Accountability Platform
+            </span>
+            <span className="text-slate-400">
+              Powered by <span className="text-emerald-300 font-medium">Bolna.ai</span> · FastAPI · React + Tailwind
+            </span>
+          </div>
+        </footer>
+      </div>
 
       <ComplaintDetailDrawer
         complaintId={selectedComplaintId}
@@ -151,14 +158,14 @@ export default function App() {
       {toast && (
         <div className="fixed bottom-5 right-5 z-[60] max-w-sm">
           <div
-            className={`flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg border text-sm font-medium ${
+            className={`flex items-center gap-2.5 px-4 py-3 rounded-2xl shadow-2xl backdrop-blur-xl border text-sm font-medium ${
               toast.type === "success"
-                ? "bg-emerald-900 text-white border-emerald-700"
+                ? "bg-emerald-950/90 text-emerald-100 border-emerald-400/40 shadow-emerald-500/20"
                 : toast.type === "error"
-                ? "bg-red-900 text-white border-red-700"
+                ? "bg-rose-950/90 text-rose-100 border-rose-400/40 shadow-rose-500/20"
                 : toast.type === "warning"
-                ? "bg-amber-900 text-white border-amber-700"
-                : "bg-slate-900 text-white border-slate-700"
+                ? "bg-amber-950/90 text-amber-100 border-amber-400/40 shadow-amber-500/20"
+                : "bg-slate-900/90 text-slate-100 border-white/15"
             }`}
           >
             {toast.type === "success" ? (
@@ -166,7 +173,7 @@ export default function App() {
             ) : toast.type === "error" || toast.type === "warning" ? (
               <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0" />
             ) : (
-              <Info className="w-4 h-4 text-sky-400 shrink-0" />
+              <Info className="w-4 h-4 text-cyan-400 shrink-0" />
             )}
             <span className="flex-1">{toast.message}</span>
             <button

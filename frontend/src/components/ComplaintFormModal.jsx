@@ -53,25 +53,25 @@ export default function ComplaintFormModal({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div
-        className="absolute inset-0 bg-slate-900/50 backdrop-blur-[1px]"
+        className="absolute inset-0 bg-slate-950/75 backdrop-blur-sm"
         onClick={handleResetAndClose}
       />
-      <div className="relative w-full max-w-lg bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden">
-        <div className="px-6 py-4 bg-blue-600 text-white flex items-center justify-between">
+      <div className="relative w-full max-w-lg glass-surface rounded-3xl shadow-2xl overflow-hidden text-slate-100">
+        <div className="px-6 py-4 bg-gradient-to-r from-cyan-500/20 to-indigo-500/20 border-b border-white/10 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-white/15 flex items-center justify-center">
+            <div className="w-9 h-9 rounded-xl bg-cyan-400/20 border border-cyan-400/35 text-cyan-300 flex items-center justify-center">
               <FileText className="w-4 h-4" />
             </div>
             <div>
-              <h2 className="font-bold leading-tight">Register Complaint</h2>
-              <p className="text-[11px] text-blue-100">
+              <h2 className="font-bold leading-tight text-white">Register Complaint</h2>
+              <p className="text-[11px] text-slate-300">
                 Submit directly via web form · Instant AI routing &amp; dedup
               </p>
             </div>
           </div>
           <button
             onClick={handleResetAndClose}
-            className="p-1.5 rounded-lg hover:bg-white/15 text-blue-100 cursor-pointer"
+            className="p-1.5 rounded-lg hover:bg-white/10 text-slate-300 cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -80,24 +80,24 @@ export default function ComplaintFormModal({
         <div className="p-6">
           {result ? (
             <div className="text-center space-y-4 py-2">
-              <div className="mx-auto w-14 h-14 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center">
+              <div className="mx-auto w-14 h-14 rounded-full bg-emerald-500/20 border border-emerald-400/35 text-emerald-300 flex items-center justify-center">
                 <CheckCircle2 className="w-8 h-8" />
               </div>
               <div>
-                <div className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                <div className="text-xs font-semibold uppercase tracking-wider text-slate-400">
                   Complaint Registered
                 </div>
-                <div className="text-2xl font-mono font-bold text-slate-900 mt-1">
+                <div className="text-2xl font-mono font-bold text-white mt-1">
                   {result.id}
                 </div>
-                <p className="text-sm text-slate-600 mt-1">
-                  Assigned to <strong>{result.department?.name || result.category}</strong> ·
-                  Severity: <strong>{result.severity}</strong>
+                <p className="text-sm text-slate-300 mt-1">
+                  Assigned to <strong className="text-white">{result.department?.name || result.category}</strong> ·
+                  Severity: <strong className="text-white">{result.severity}</strong>
                 </p>
               </div>
 
               {result.duplicate_group_id && (
-                <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-800 text-xs font-semibold">
+                <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-indigo-500/20 border border-indigo-400/35 text-indigo-200 text-xs font-semibold">
                   <Layers className="w-4 h-4" />
                   Possible duplicate detected! Linked to {result.duplicate_group_id}
                 </div>
@@ -110,7 +110,7 @@ export default function ComplaintFormModal({
                     handleResetAndClose();
                     onOpenComplaint?.(id);
                   }}
-                  className="flex-1 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold transition cursor-pointer"
+                  className="flex-1 px-4 py-2.5 rounded-xl bg-gradient-to-r from-cyan-400 to-indigo-500 hover:from-cyan-300 hover:to-indigo-400 text-slate-950 text-sm font-bold transition cursor-pointer"
                 >
                   View Complaint Details
                 </button>
@@ -119,7 +119,7 @@ export default function ComplaintFormModal({
                     setResult(null);
                     setDescription("");
                   }}
-                  className="px-4 py-2.5 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 text-sm font-medium transition cursor-pointer"
+                  className="px-4 py-2.5 rounded-xl border border-white/15 hover:bg-white/10 text-slate-200 text-sm font-medium transition cursor-pointer"
                 >
                   Submit Another
                 </button>
@@ -129,7 +129,7 @@ export default function ComplaintFormModal({
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="grid sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">
+                  <label className="block text-xs font-medium text-slate-300 mb-1">
                     Full Name
                   </label>
                   <input
@@ -137,12 +137,12 @@ export default function ComplaintFormModal({
                     value={citizenName}
                     onChange={(e) => setCitizenName(e.target.value)}
                     placeholder="e.g. Ramesh Kumar"
-                    className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full px-3 py-2 rounded-xl bg-white/5 border border-white/15 text-white placeholder-slate-400 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-400/70"
                     required
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">
+                  <label className="block text-xs font-medium text-slate-300 mb-1">
                     Phone Number
                   </label>
                   <input
@@ -150,7 +150,7 @@ export default function ComplaintFormModal({
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
                     placeholder="+919876543210"
-                    className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full px-3 py-2 rounded-xl bg-white/5 border border-white/15 text-white placeholder-slate-400 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-400/70"
                     required
                   />
                 </div>
@@ -158,13 +158,13 @@ export default function ComplaintFormModal({
 
               <div className="grid sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">
+                  <label className="block text-xs font-medium text-slate-300 mb-1">
                     Language
                   </label>
                   <select
                     value={language}
                     onChange={(e) => setLanguage(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full px-3 py-2 rounded-xl bg-white/5 border border-white/15 text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-400/70"
                   >
                     {Object.entries(LANGUAGE_META).map(([code, m]) => (
                       <option key={code} value={code}>
@@ -174,13 +174,13 @@ export default function ComplaintFormModal({
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">
+                  <label className="block text-xs font-medium text-slate-300 mb-1">
                     Ward
                   </label>
                   <select
                     value={ward}
                     onChange={(e) => setWard(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full px-3 py-2 rounded-xl bg-white/5 border border-white/15 text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-400/70"
                   >
                     {WARDS.map((w) => (
                       <option key={w} value={w}>
@@ -192,7 +192,7 @@ export default function ComplaintFormModal({
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">
+                <label className="block text-xs font-medium text-slate-300 mb-1">
                   Issue Description
                 </label>
                 <textarea
@@ -200,13 +200,13 @@ export default function ComplaintFormModal({
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="Describe the civic issue, landmark, and how long it has persisted..."
-                  className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-3 py-2 rounded-xl bg-white/5 border border-white/15 text-white placeholder-slate-400 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-400/70"
                   required
                 />
               </div>
 
               {error && (
-                <div className="text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-xl p-2.5">
+                <div className="text-xs text-rose-200 bg-rose-500/15 border border-rose-400/35 rounded-xl p-2.5">
                   {error}
                 </div>
               )}
@@ -214,7 +214,7 @@ export default function ComplaintFormModal({
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm transition cursor-pointer disabled:opacity-60"
+                className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-cyan-400 to-indigo-500 hover:from-cyan-300 hover:to-indigo-400 text-slate-950 font-bold text-sm transition shadow-lg shadow-cyan-500/25 cursor-pointer disabled:opacity-60"
               >
                 {submitting && <Loader2 className="w-4 h-4 animate-spin" />}
                 {submitting ? "Submitting..." : "Submit Complaint"}

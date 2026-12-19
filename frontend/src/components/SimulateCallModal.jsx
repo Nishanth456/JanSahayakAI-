@@ -99,17 +99,17 @@ export default function SimulateCallModal({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div
-        className="absolute inset-0 bg-slate-900/50 backdrop-blur-[1px]"
+        className="absolute inset-0 bg-slate-950/75 backdrop-blur-sm"
         onClick={handleResetAndClose}
       />
-      <div className="relative w-full max-w-lg bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden">
-        <div className="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+      <div className="relative w-full max-w-lg glass-surface rounded-3xl shadow-2xl overflow-hidden text-slate-100">
+        <div className="px-6 py-4 bg-gradient-to-r from-emerald-500/20 to-cyan-500/20 border-b border-white/10 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center">
+            <div className="w-9 h-9 rounded-xl bg-emerald-400/20 border border-emerald-400/35 text-emerald-300 flex items-center justify-center">
               <PhoneCall className="w-4 h-4" />
             </div>
             <div>
-              <h2 className="font-bold leading-tight">Simulate Voice Call</h2>
+              <h2 className="font-bold leading-tight text-white">Simulate Voice Call</h2>
               <p className="text-[11px] text-slate-300">
                 Demo safety net · Runs exact registration &amp; duplicate pipeline
               </p>
@@ -126,24 +126,24 @@ export default function SimulateCallModal({
         <div className="p-6 space-y-4">
           {result ? (
             <div className="space-y-4 text-center py-2">
-              <div className="mx-auto w-14 h-14 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center">
+              <div className="mx-auto w-14 h-14 rounded-full bg-emerald-500/20 border border-emerald-400/35 text-emerald-300 flex items-center justify-center">
                 <CheckCircle2 className="w-8 h-8" />
               </div>
               <div>
-                <div className="text-xs uppercase tracking-wider font-semibold text-slate-500">
+                <div className="text-xs uppercase tracking-wider font-semibold text-slate-400">
                   Simulated Inbound Call Complete
                 </div>
-                <div className="text-2xl font-mono font-bold text-slate-900 mt-1">
+                <div className="text-2xl font-mono font-bold text-white mt-1">
                   {result.complaint_id}
                 </div>
-                <p className="text-sm text-slate-600 mt-1">
-                  Routed to <strong>{result.department}</strong> · Severity:{" "}
-                  <strong>{result.severity}</strong>
+                <p className="text-sm text-slate-300 mt-1">
+                  Routed to <strong className="text-white">{result.department}</strong> · Severity:{" "}
+                  <strong className="text-white">{result.severity}</strong>
                 </p>
               </div>
 
               {result.duplicate_group_id && (
-                <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-800 text-xs font-semibold">
+                <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-indigo-500/20 border border-indigo-400/35 text-indigo-200 text-xs font-semibold">
                   <Layers className="w-4 h-4" />
                   Duplicate detected! Linked to {result.duplicate_group_id}
                   {result.duplicate_count > 0
@@ -159,13 +159,13 @@ export default function SimulateCallModal({
                     handleResetAndClose();
                     onOpenComplaint?.(id);
                   }}
-                  className="flex-1 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold transition cursor-pointer"
+                  className="flex-1 px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-400 to-cyan-400 hover:from-emerald-300 hover:to-cyan-300 text-slate-950 text-sm font-bold transition cursor-pointer"
                 >
                   Open Complaint Drawer
                 </button>
                 <button
                   onClick={() => setResult(null)}
-                  className="px-4 py-2.5 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 text-sm font-medium transition cursor-pointer"
+                  className="px-4 py-2.5 rounded-xl border border-white/15 hover:bg-white/10 text-slate-200 text-sm font-medium transition cursor-pointer"
                 >
                   Simulate Another
                 </button>
@@ -175,7 +175,7 @@ export default function SimulateCallModal({
             <form onSubmit={handleSubmit} className="space-y-4">
               {/* Quick Presets */}
               <div className="space-y-1.5">
-                <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
                   Demo Script Presets
                 </div>
                 <div className="flex flex-wrap gap-1.5">
@@ -184,7 +184,7 @@ export default function SimulateCallModal({
                       key={p.label}
                       type="button"
                       onClick={() => applyPreset(p)}
-                      className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-blue-50 hover:text-blue-700 border border-slate-200 text-xs font-medium text-slate-700 transition cursor-pointer"
+                      className="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-cyan-500/15 hover:text-cyan-200 hover:border-cyan-400/35 border border-white/15 text-xs font-medium text-slate-200 transition cursor-pointer"
                     >
                       {p.label}
                     </button>
@@ -194,13 +194,13 @@ export default function SimulateCallModal({
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">
+                  <label className="block text-xs font-medium text-slate-300 mb-1">
                     Language
                   </label>
                   <select
                     value={language}
                     onChange={(e) => setLanguage(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full px-3 py-2 rounded-xl bg-white/5 border border-white/15 text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400/70"
                   >
                     {Object.entries(LANGUAGE_META).map(([code, m]) => (
                       <option key={code} value={code}>
@@ -211,13 +211,13 @@ export default function SimulateCallModal({
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">
+                  <label className="block text-xs font-medium text-slate-300 mb-1">
                     Ward
                   </label>
                   <select
                     value={ward}
                     onChange={(e) => setWard(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full px-3 py-2 rounded-xl bg-white/5 border border-white/15 text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400/70"
                   >
                     {WARDS.map((w) => (
                       <option key={w} value={w}>
@@ -230,46 +230,46 @@ export default function SimulateCallModal({
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">
+                  <label className="block text-xs font-medium text-slate-300 mb-1">
                     Citizen Name
                   </label>
                   <input
                     type="text"
                     value={citizenName}
                     onChange={(e) => setCitizenName(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full px-3 py-2 rounded-xl bg-white/5 border border-white/15 text-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400/70"
                     required
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">
+                  <label className="block text-xs font-medium text-slate-300 mb-1">
                     Phone Number
                   </label>
                   <input
                     type="text"
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full px-3 py-2 rounded-xl bg-white/5 border border-white/15 text-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400/70"
                     required
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">
+                <label className="block text-xs font-medium text-slate-300 mb-1">
                   Spoken Complaint Transcript
                 </label>
                 <textarea
                   rows={3}
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-3 py-2 rounded-xl bg-white/5 border border-white/15 text-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400/70"
                   required
                 />
               </div>
 
               {error && (
-                <div className="text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-xl p-2.5">
+                <div className="text-xs text-rose-200 bg-rose-500/15 border border-rose-400/35 rounded-xl p-2.5">
                   {error}
                 </div>
               )}
@@ -277,7 +277,7 @@ export default function SimulateCallModal({
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm transition cursor-pointer disabled:opacity-60"
+                className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-400 to-cyan-400 hover:from-emerald-300 hover:to-cyan-300 text-slate-950 font-bold text-sm transition shadow-lg shadow-emerald-500/25 cursor-pointer disabled:opacity-60"
               >
                 {submitting ? (
                   <Loader2 className="w-4 h-4 animate-spin" />

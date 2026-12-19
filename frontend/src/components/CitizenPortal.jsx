@@ -29,6 +29,7 @@ import {
   formatTimestamp,
 } from "../utils/formatters";
 import ComplaintFormModal from "./ComplaintFormModal";
+import TiltCard from "./TiltCard";
 
 const LOCALIZED_COPY = {
   en: {
@@ -152,14 +153,14 @@ function StarRating({ value, onChange, readOnly = false }) {
           type="button"
           disabled={readOnly}
           onClick={() => onChange?.(n)}
-          className={`transition ${readOnly ? "cursor-default" : "cursor-pointer hover:scale-110"}`}
+          className={`transition ${readOnly ? "cursor-default" : "cursor-pointer hover:scale-125"}`}
           aria-label={`${n} star${n > 1 ? "s" : ""}`}
         >
           <Star
             className={`w-5 h-5 ${
               n <= (value || 0)
-                ? "fill-amber-400 text-amber-400"
-                : "text-slate-300"
+                ? "fill-amber-400 text-amber-400 drop-shadow-[0_0_8px_rgba(251,191,36,0.5)]"
+                : "text-slate-600"
             }`}
           />
         </button>
@@ -299,28 +300,34 @@ export default function CitizenPortal({
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-8">
-      {/* Hero Voice-First Card */}
-      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-blue-950 to-emerald-950 text-white p-6 sm:p-10 shadow-xl">
-        <div className="absolute -top-24 -right-24 w-72 h-72 bg-emerald-500/20 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute -bottom-24 -left-24 w-72 h-72 bg-blue-500/20 rounded-full blur-3xl pointer-events-none" />
+      {/* Hero 3D Command Card */}
+      <section className="glass-surface spotlight-card relative overflow-hidden rounded-3xl p-6 sm:p-10">
+        <div
+          className="absolute -top-28 -right-24 w-80 h-80 rounded-full blur-[90px] opacity-35 pointer-events-none"
+          style={{ background: "hsla(var(--cursor-hue, 168), 90%, 55%, 0.6)" }}
+        />
+        <div
+          className="absolute -bottom-28 -left-24 w-80 h-80 rounded-full blur-[90px] opacity-30 pointer-events-none"
+          style={{ background: "hsla(var(--cursor-hue-alt, 215), 90%, 58%, 0.55)" }}
+        />
 
         <div className="relative grid lg:grid-cols-12 gap-8 items-center">
           <div className="lg:col-span-7 space-y-5">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-medium text-emerald-300">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-400/30 text-xs font-semibold text-emerald-300 shadow-[0_0_24px_rgba(16,185,129,0.2)]">
               <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
               {copy.onlineBadge}
             </div>
 
-            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight leading-tight">
+            <h1 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight leading-[1.12] bg-gradient-to-br from-white via-slate-100 to-emerald-200 bg-clip-text text-transparent">
               {copy.heading}
             </h1>
-            <p className="text-slate-200 text-base sm:text-lg max-w-2xl leading-relaxed">
+            <p className="text-slate-300 text-base sm:text-lg max-w-2xl leading-relaxed">
               {copy.subtitle}
             </p>
 
             {/* Language Selector */}
             <div className="pt-1">
-              <div className="text-xs font-medium uppercase tracking-wider text-slate-300 mb-2.5">
+              <div className="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2.5">
                 {copy.chooseLang}
               </div>
               <div className="flex flex-wrap gap-2">
@@ -328,10 +335,10 @@ export default function CitizenPortal({
                   <button
                     key={code}
                     onClick={() => setLanguage(code)}
-                    className={`px-4 py-2 rounded-xl text-sm font-medium transition border cursor-pointer ${
+                    className={`px-4 py-2 rounded-xl text-sm font-semibold transition-all border cursor-pointer ${
                       language === code
-                        ? "bg-white text-slate-900 border-white shadow-sm"
-                        : "bg-white/10 text-white border-white/15 hover:bg-white/20"
+                        ? "bg-gradient-to-r from-emerald-400 to-cyan-400 text-slate-950 border-transparent shadow-[0_0_24px_rgba(52,211,153,0.4)] scale-[1.03]"
+                        : "bg-white/5 text-slate-200 border-white/15 hover:bg-white/10 hover:border-white/30"
                     }`}
                   >
                     {meta.native}
@@ -343,138 +350,154 @@ export default function CitizenPortal({
 
           {/* Primary Way #1: Enter Mobile Number & Get Instant AI Call */}
           <div className="lg:col-span-5">
-            <form
-              onSubmit={handleStartVoiceCall}
-              className="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-6 text-center space-y-4"
-            >
-              <div className="mx-auto w-20 h-20 rounded-full bg-gradient-to-br from-emerald-400 to-blue-500 flex items-center justify-center shadow-lg shadow-emerald-500/30">
-                {calling ? (
-                  <Loader2 className="w-9 h-9 text-white animate-spin" />
-                ) : (
-                  <PhoneCall className="w-9 h-9 text-white" />
-                )}
-              </div>
-
-              <div>
-                <h2 className="text-xl font-bold">{copy.callNowBtn}</h2>
-                <p className="text-sm text-slate-200 mt-1">
-                  Enter your mobile number — our AI will call you in seconds.
-                </p>
-                <div className="mt-1.5 text-[11px] text-emerald-200/90">
-                  {publicConfig.web_call_enabled
-                    ? "Live Bolna.ai Calling Enabled"
-                    : "Preview Mode · Connecting to backend..."}
+            <TiltCard intensity={4} className="rounded-2xl">
+              <form
+                onSubmit={handleStartVoiceCall}
+                className="bg-slate-950/65 backdrop-blur-2xl border border-white/15 rounded-2xl p-6 text-center space-y-4 shadow-2xl"
+              >
+                <div className="relative mx-auto w-24 h-24 flex items-center justify-center">
+                  <span className="absolute inset-0 rounded-full border border-emerald-400/40 animate-voice-ring" />
+                  <span
+                    className="absolute inset-0 rounded-full border border-cyan-400/30 animate-voice-ring"
+                    style={{ animationDelay: "1.1s" }}
+                  />
+                  <div
+                    className="relative w-20 h-20 rounded-full flex items-center justify-center shadow-xl"
+                    style={{
+                      background:
+                        "linear-gradient(135deg, hsla(var(--cursor-hue, 168), 90%, 48%, 1), hsla(var(--cursor-hue-alt, 215), 90%, 56%, 1))",
+                      boxShadow: "0 12px 35px -6px hsla(var(--cursor-hue, 168), 90%, 55%, 0.6)",
+                    }}
+                  >
+                    {calling ? (
+                      <Loader2 className="w-9 h-9 text-white animate-spin" />
+                    ) : (
+                      <PhoneCall className="w-9 h-9 text-white" />
+                    )}
+                  </div>
                 </div>
-              </div>
 
-              <div className="space-y-2.5 text-left">
-                <input
-                  type="text"
-                  value={callerName}
-                  onChange={(e) => setCallerName(e.target.value)}
-                  placeholder="Your name (optional)"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white placeholder-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400"
-                />
-                <input
-                  type="tel"
-                  value={phoneInput}
-                  onChange={(e) => setPhoneInput(e.target.value)}
-                  placeholder="+91 98765 43210"
-                  required
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-white/15 border border-white/25 text-white placeholder-slate-300 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-400"
-                />
-              </div>
+                <div>
+                  <h2 className="text-xl font-bold text-white">{copy.callNowBtn}</h2>
+                  <p className="text-sm text-slate-300 mt-1">
+                    Enter your mobile number — our AI will call you in seconds.
+                  </p>
+                  <div className="mt-1.5 text-[11px] font-medium text-emerald-300">
+                    {publicConfig.web_call_enabled
+                      ? "● Live Bolna.ai Calling Enabled"
+                      : "● Preview Mode · Connecting to backend..."}
+                  </div>
+                </div>
 
-              <button
-                type="submit"
-                disabled={calling}
-                className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-sm transition cursor-pointer disabled:opacity-70"
-              >
-                {calling ? (
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                ) : (
-                  <Phone className="w-4 h-4" />
-                )}
-                {calling ? "Dialing your phone..." : "Call Me Now"}
-              </button>
+                <div className="space-y-2.5 text-left">
+                  <input
+                    type="text"
+                    value={callerName}
+                    onChange={(e) => setCallerName(e.target.value)}
+                    placeholder="Your name (optional)"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-white/5 border border-white/15 text-white placeholder-slate-400 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400/70 focus:border-emerald-400/50 transition"
+                  />
+                  <input
+                    type="tel"
+                    value={phoneInput}
+                    onChange={(e) => setPhoneInput(e.target.value)}
+                    placeholder="+91 98765 43210"
+                    required
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white placeholder-slate-400 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-400/70 focus:border-emerald-400/50 transition"
+                  />
+                </div>
 
-              {/* Small backup demo button */}
-              <button
-                type="button"
-                onClick={() => onOpenSimulate(language)}
-                className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-slate-200 border border-white/15 font-medium text-xs transition cursor-pointer"
-              >
-                <Mic className="w-3.5 h-3.5" />
-                {copy.simulateCallBtn} (Demo Backup)
-              </button>
-
-              {callBanner && (
-                <div
-                  className={`text-left text-xs rounded-xl p-3 border ${
-                    callBanner.type === "error"
-                      ? "bg-red-500/20 border-red-400/40 text-red-100"
-                      : callBanner.type === "success"
-                      ? "bg-emerald-500/20 border-emerald-400/40 text-emerald-100"
-                      : "bg-sky-500/20 border-sky-400/40 text-sky-100"
-                  }`}
+                <button
+                  type="submit"
+                  disabled={calling}
+                  className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-gradient-to-r from-emerald-400 to-cyan-400 hover:from-emerald-300 hover:to-cyan-300 text-slate-950 font-bold text-sm transition-all shadow-[0_10px_30px_-8px_rgba(52,211,153,0.65)] hover:shadow-[0_14px_34px_-6px_rgba(52,211,153,0.8)] cursor-pointer disabled:opacity-70"
                 >
-                  {callBanner.text}
-                </div>
-              )}
-            </form>
+                  {calling ? (
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                  ) : (
+                    <Phone className="w-4 h-4" />
+                  )}
+                  {calling ? "Dialing your phone..." : "Call Me Now"}
+                </button>
+
+                {/* Small backup demo button */}
+                <button
+                  type="button"
+                  onClick={() => onOpenSimulate(language)}
+                  className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-slate-200 border border-white/15 font-medium text-xs transition cursor-pointer"
+                >
+                  <Mic className="w-3.5 h-3.5 text-cyan-300" />
+                  {copy.simulateCallBtn} (Demo Backup)
+                </button>
+
+                {callBanner && (
+                  <div
+                    className={`text-left text-xs rounded-xl p-3 border ${
+                      callBanner.type === "error"
+                        ? "bg-rose-500/20 border-rose-400/40 text-rose-100"
+                        : callBanner.type === "success"
+                        ? "bg-emerald-500/20 border-emerald-400/40 text-emerald-100"
+                        : "bg-sky-500/20 border-sky-400/40 text-sky-100"
+                    }`}
+                  >
+                    {callBanner.text}
+                  </div>
+                )}
+              </form>
+            </TiltCard>
           </div>
         </div>
       </section>
 
       {/* Ways #2 & #3: Call via Mobile + Register via Form */}
-      <section className="grid md:grid-cols-2 gap-4">
-        <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-xs flex items-start justify-between gap-4">
-          <div className="space-y-2">
-            <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+      <section className="grid md:grid-cols-2 gap-5">
+        <TiltCard className="glass-surface rounded-2xl p-6 flex items-start justify-between gap-4">
+          <div className="space-y-2.5">
+            <div className="w-11 h-11 rounded-xl bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 flex items-center justify-center shadow-[0_0_20px_rgba(16,185,129,0.2)]">
               <Phone className="w-5 h-5" />
             </div>
-            <h3 className="text-lg font-bold text-slate-900">{copy.mobileCallTitle}</h3>
-            <p className="text-sm text-slate-500">{copy.mobileCallDesc}</p>
+            <h3 className="text-lg font-bold text-white">{copy.mobileCallTitle}</h3>
+            <p className="text-sm text-slate-300">{copy.mobileCallDesc}</p>
             {publicConfig.bolna_inbound_phone ? (
               <a
                 href={`tel:${publicConfig.bolna_inbound_phone}`}
-                className="inline-flex items-center gap-2 mt-1 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition"
+                className="inline-flex items-center gap-2 mt-1 px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 text-sm font-bold transition shadow-lg shadow-emerald-500/25"
               >
                 <Phone className="w-4 h-4" />
                 {publicConfig.bolna_inbound_phone}
               </a>
             ) : (
-              <span className="inline-flex items-center gap-1.5 mt-1 px-3 py-1.5 rounded-full bg-slate-100 text-slate-600 text-xs font-medium border border-slate-200">
+              <span className="inline-flex items-center gap-1.5 mt-1 px-3 py-1.5 rounded-full bg-white/5 text-slate-300 text-xs font-medium border border-white/15">
                 {copy.comingSoon}
               </span>
             )}
           </div>
-        </div>
+        </TiltCard>
 
-        <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-xs flex items-start justify-between gap-4">
-          <div className="space-y-2">
-            <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+        <TiltCard className="glass-surface rounded-2xl p-6 flex items-start justify-between gap-4">
+          <div className="space-y-2.5">
+            <div className="w-11 h-11 rounded-xl bg-cyan-500/15 border border-cyan-400/30 text-cyan-300 flex items-center justify-center shadow-[0_0_20px_rgba(56,189,248,0.2)]">
               <FileText className="w-5 h-5" />
             </div>
-            <h3 className="text-lg font-bold text-slate-900">{copy.formTitle}</h3>
-            <p className="text-sm text-slate-500">{copy.formDesc}</p>
+            <h3 className="text-lg font-bold text-white">{copy.formTitle}</h3>
+            <p className="text-sm text-slate-300">{copy.formDesc}</p>
             <button
               onClick={() => setFormOpen(true)}
-              className="inline-flex items-center gap-2 mt-1 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold transition cursor-pointer"
+              className="inline-flex items-center gap-2 mt-1 px-4 py-2.5 rounded-xl bg-gradient-to-r from-cyan-400 to-blue-500 hover:from-cyan-300 hover:to-blue-400 text-slate-950 text-sm font-bold transition shadow-lg shadow-cyan-500/25 cursor-pointer"
             >
               <FileText className="w-4 h-4" />
               {copy.openFormBtn}
             </button>
           </div>
-        </div>
+        </TiltCard>
       </section>
 
       {/* Track Status & Leave Feedback + Recent Complaints */}
       <section className="grid lg:grid-cols-12 gap-6" id="complaint-tracker">
-        <div className="lg:col-span-7 bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-5">
+        <div className="lg:col-span-7 glass-surface rounded-2xl p-6 space-y-5">
           <div>
-            <h2 className="text-xl font-bold text-slate-900">{copy.trackerTitle}</h2>
-            <p className="text-sm text-slate-500 mt-0.5">{copy.trackerSubtitle}</p>
+            <h2 className="text-xl font-bold text-white">{copy.trackerTitle}</h2>
+            <p className="text-sm text-slate-400 mt-0.5">{copy.trackerSubtitle}</p>
           </div>
 
           <form onSubmit={handleTrack} className="flex flex-col sm:flex-row gap-2.5">
@@ -485,38 +508,38 @@ export default function CitizenPortal({
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="JSA-2026-006 or +919876543215"
-                className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
+                className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white/5 border border-white/15 text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-cyan-400/70 text-sm"
               />
             </div>
             <button
               type="submit"
               disabled={trackingLoading}
-              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-medium text-sm transition cursor-pointer disabled:opacity-70"
+              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-cyan-400 to-indigo-500 hover:from-cyan-300 hover:to-indigo-400 text-slate-950 font-bold text-sm transition shadow-lg shadow-cyan-500/20 cursor-pointer disabled:opacity-70"
             >
               {trackingLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : copy.trackBtn}
             </button>
           </form>
 
           {trackedError && (
-            <div className="flex items-center gap-2 text-sm text-rose-700 bg-rose-50 border border-rose-200 rounded-xl p-3">
-              <AlertTriangle className="w-4 h-4 shrink-0" />
+            <div className="flex items-center gap-2 text-sm text-rose-200 bg-rose-500/15 border border-rose-400/30 rounded-xl p-3">
+              <AlertTriangle className="w-4 h-4 shrink-0 text-rose-400" />
               {trackedError}
             </div>
           )}
 
           {trackedResult && (
             <div className="space-y-4">
-              <div className="border border-slate-200 rounded-2xl p-5 bg-slate-50/70 space-y-4">
+              <div className="glass-subcard rounded-2xl p-5 space-y-4">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="font-mono font-bold text-slate-900">
+                      <span className="font-mono font-bold text-white">
                         {trackedResult.id}
                       </span>
                       <span
                         className={`px-2.5 py-0.5 rounded-full text-xs font-medium border ${
                           STATUS_STYLES[trackedResult.status] ||
-                          "bg-slate-100 text-slate-700"
+                          "bg-slate-500/20 text-slate-200 border-slate-400/30"
                         }`}
                       >
                         {trackedResult.status}
@@ -529,25 +552,25 @@ export default function CitizenPortal({
                         {trackedResult.severity}
                       </span>
                       {trackedResult.rating ? (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-300 text-xs font-semibold">
                           <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
                           {trackedResult.rating}/5
                         </span>
                       ) : null}
                     </div>
-                    <p className="text-sm text-slate-700 mt-2">
+                    <p className="text-sm text-slate-200 mt-2">
                       {trackedResult.description}
                     </p>
-                    <div className="text-xs text-slate-500 mt-1.5">
+                    <div className="text-xs text-slate-400 mt-1.5">
                       {trackedResult.ward} · {trackedResult.category} · Assigned to{" "}
-                      <span className="font-medium text-slate-700">
+                      <span className="font-medium text-slate-200">
                         {trackedResult.department?.name || "Pending"}
                       </span>
                     </div>
                   </div>
                   <button
                     onClick={() => onSelectComplaint(trackedResult.id)}
-                    className="text-xs font-semibold text-blue-600 hover:text-blue-700 cursor-pointer"
+                    className="text-xs font-semibold text-cyan-300 hover:text-cyan-200 cursor-pointer"
                   >
                     {copy.openDetails}
                   </button>
@@ -555,26 +578,26 @@ export default function CitizenPortal({
 
                 {/* Status History */}
                 {trackedResult.status_history?.length > 0 && (
-                  <div className="border-t border-slate-200 pt-3 space-y-2.5">
-                    <div className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                  <div className="border-t border-white/10 pt-3 space-y-2.5">
+                    <div className="text-xs font-semibold uppercase tracking-wider text-slate-400">
                       Status Timeline
                     </div>
                     {trackedResult.status_history.map((h) => (
                       <div key={h.id} className="flex items-start gap-2.5 text-sm">
                         {h.new_status === "Verified" ? (
-                          <CheckCircle2 className="w-4 h-4 text-emerald-600 mt-0.5 shrink-0" />
+                          <CheckCircle2 className="w-4 h-4 text-emerald-400 mt-0.5 shrink-0" />
                         ) : (
-                          <Clock className="w-4 h-4 text-blue-500 mt-0.5 shrink-0" />
+                          <Clock className="w-4 h-4 text-cyan-400 mt-0.5 shrink-0" />
                         )}
                         <div>
-                          <div className="font-medium text-slate-800">
+                          <div className="font-medium text-slate-100">
                             {h.new_status}{" "}
                             <span className="text-xs font-normal text-slate-400">
                               · {formatTimestamp(h.timestamp)}
                             </span>
                           </div>
                           {h.remarks && (
-                            <p className="text-xs text-slate-500">{h.remarks}</p>
+                            <p className="text-xs text-slate-400">{h.remarks}</p>
                           )}
                         </div>
                       </div>
@@ -584,15 +607,15 @@ export default function CitizenPortal({
 
                 {/* Call Transcripts */}
                 {trackedResult.call_logs?.length > 0 && (
-                  <div className="border-t border-slate-200 pt-3 space-y-2">
-                    <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                  <div className="border-t border-white/10 pt-3 space-y-2">
+                    <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-400">
                       <MessageSquareText className="w-3.5 h-3.5" />
                       Call Transcripts ({trackedResult.call_logs.length})
                     </div>
                     {trackedResult.call_logs.map((log) => (
                       <div
                         key={log.id}
-                        className="bg-white border border-slate-200 rounded-xl p-3 text-xs text-slate-700 whitespace-pre-line"
+                        className="bg-slate-950/60 border border-white/10 rounded-xl p-3 text-xs text-slate-200 whitespace-pre-line"
                       >
                         <div className="text-[10px] font-semibold uppercase text-slate-400 mb-1">
                           {log.direction} call · {formatTimestamp(log.created_at)}
@@ -608,13 +631,13 @@ export default function CitizenPortal({
               {showFeedbackCard && (
                 <form
                   onSubmit={handleSubmitFeedback}
-                  className="border border-indigo-200 bg-gradient-to-br from-indigo-50/80 to-emerald-50/60 rounded-2xl p-5 space-y-4"
+                  className="border border-indigo-400/30 bg-gradient-to-br from-indigo-950/60 to-emerald-950/40 rounded-2xl p-5 space-y-4 backdrop-blur-md"
                 >
                   <div>
-                    <h3 className="text-sm font-bold text-slate-900">
+                    <h3 className="text-sm font-bold text-white">
                       Confirm Resolution &amp; Feedback
                     </h3>
-                    <p className="text-xs text-slate-600 mt-0.5">
+                    <p className="text-xs text-slate-300 mt-0.5">
                       Let us know whether {trackedResult.id} has actually been resolved.
                     </p>
                   </div>
@@ -625,8 +648,8 @@ export default function CitizenPortal({
                       onClick={() => setIsFixed(true)}
                       className={`flex-1 inline-flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold border transition cursor-pointer ${
                         isFixed
-                          ? "bg-emerald-600 text-white border-emerald-600"
-                          : "bg-white text-slate-700 border-slate-300"
+                          ? "bg-emerald-500 text-slate-950 border-emerald-400 shadow-[0_0_18px_rgba(16,185,129,0.35)]"
+                          : "bg-white/5 text-slate-200 border-white/15 hover:bg-white/10"
                       }`}
                     >
                       <ThumbsUp className="w-4 h-4" />
@@ -637,8 +660,8 @@ export default function CitizenPortal({
                       onClick={() => setIsFixed(false)}
                       className={`flex-1 inline-flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold border transition cursor-pointer ${
                         !isFixed
-                          ? "bg-rose-600 text-white border-rose-600"
-                          : "bg-white text-slate-700 border-slate-300"
+                          ? "bg-rose-500 text-white border-rose-400 shadow-[0_0_18px_rgba(244,63,94,0.35)]"
+                          : "bg-white/5 text-slate-200 border-white/15 hover:bg-white/10"
                       }`}
                     >
                       <ThumbsDown className="w-4 h-4" />
@@ -647,7 +670,7 @@ export default function CitizenPortal({
                   </div>
 
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-medium text-slate-700">
+                    <span className="text-xs font-medium text-slate-200">
                       Your Rating (1–5 Stars)
                     </span>
                     <StarRating value={rating} onChange={setRating} />
@@ -658,13 +681,13 @@ export default function CitizenPortal({
                     value={feedbackText}
                     onChange={(e) => setFeedbackText(e.target.value)}
                     placeholder="Share optional feedback on resolution quality..."
-                    className="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    className="w-full px-3 py-2 rounded-xl bg-white/5 border border-white/15 text-white placeholder-slate-400 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-400/70"
                   />
 
                   <button
                     type="submit"
                     disabled={submittingFeedback}
-                    className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition cursor-pointer disabled:opacity-60"
+                    className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-indigo-500 to-cyan-500 hover:from-indigo-400 hover:to-cyan-400 text-white text-xs font-bold transition shadow-lg shadow-indigo-500/25 cursor-pointer disabled:opacity-60"
                   >
                     {submittingFeedback && <Loader2 className="w-4 h-4 animate-spin" />}
                     {submittingFeedback ? "Submitting..." : "Submit Confirmation & Feedback"}
@@ -675,7 +698,7 @@ export default function CitizenPortal({
           )}
 
           {!trackedResult && !trackedError && (
-            <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 pt-1">
+            <div className="flex flex-wrap items-center gap-2 text-xs text-slate-400 pt-1">
               <HelpCircle className="w-4 h-4 text-slate-400" />
               {copy.tryLookup}
               {["JSA-2026-006", "JSA-2026-001", "JSA-2026-010"].map((sample) => (
@@ -686,7 +709,7 @@ export default function CitizenPortal({
                     setQuery(sample);
                     handleTrack(null, sample);
                   }}
-                  className="font-mono text-blue-600 hover:underline cursor-pointer"
+                  className="font-mono px-2 py-0.5 rounded-md bg-white/5 border border-white/10 text-cyan-300 hover:bg-cyan-500/15 hover:border-cyan-400/30 transition cursor-pointer"
                 >
                   {sample}
                 </button>
@@ -696,29 +719,29 @@ export default function CitizenPortal({
         </div>
 
         {/* Recent Activity */}
-        <div className="lg:col-span-5 bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4">
-          <h2 className="text-xl font-bold text-slate-900">{copy.recentTitle}</h2>
+        <div className="lg:col-span-5 glass-surface rounded-2xl p-6 space-y-4">
+          <h2 className="text-xl font-bold text-white">{copy.recentTitle}</h2>
           <div className="space-y-3">
             {recentComplaints.map((c) => (
               <button
                 key={c.id}
                 onClick={() => onSelectComplaint(c.id)}
-                className="w-full text-left p-3.5 rounded-xl border border-slate-200 hover:border-blue-300 hover:bg-blue-50/30 transition cursor-pointer"
+                className="w-full text-left p-4 rounded-2xl bg-white/[0.03] border border-white/10 hover:border-cyan-400/40 hover:bg-white/[0.07] hover:-translate-y-0.5 transition-all cursor-pointer"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono text-xs font-bold text-slate-900">{c.id}</span>
+                  <span className="font-mono text-xs font-bold text-white">{c.id}</span>
                   <span
                     className={`px-2 py-0.5 rounded-full text-[11px] font-medium border ${
-                      STATUS_STYLES[c.status] || "bg-slate-100 text-slate-700"
+                      STATUS_STYLES[c.status] || "bg-slate-500/20 text-slate-200 border-slate-400/30"
                     }`}
                   >
                     {c.status}
                   </span>
                 </div>
-                <p className="text-sm text-slate-700 mt-1.5 line-clamp-1">{c.description}</p>
-                <div className="flex items-center justify-between text-xs text-slate-500 mt-1.5">
+                <p className="text-sm text-slate-200 mt-1.5 line-clamp-2">{c.description}</p>
+                <div className="flex items-center justify-between text-xs text-slate-400 mt-2">
                   <span>
-                    {c.category} · {c.ward}
+                    {c.ward} · {c.category}
                   </span>
                   <span>{formatRelativeTime(c.created_at)}</span>
                 </div>
@@ -734,7 +757,10 @@ export default function CitizenPortal({
         onClose={() => setFormOpen(false)}
         onCreated={async (created) => {
           await onMutated?.();
-          onNotify?.(`Registered complaint ${created.id}`, "success");
+          onNotify?.(
+            `Registered ${created.id} (${created.department?.name || created.category})`,
+            "success"
+          );
         }}
         onOpenComplaint={(id) => onSelectComplaint(id)}
       />
