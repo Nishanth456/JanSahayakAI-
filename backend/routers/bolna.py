@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session, joinedload
 from database import get_db
 from models import CallLog, Complaint, StatusHistory
 from schemas import (
+    RequestCallRequest,
     SimulateCallRequest,
     ToolRegisterComplaintRequest,
     WebCallSessionRequest,
@@ -14,7 +15,9 @@ from schemas import (
 from services.bolna import (
     create_web_call_session,
     extract_field,
+    get_bolna_config,
     parse_boolean,
+    trigger_outbound_call,
 )
 from services.intelligence import (
     create_complaint_record,
@@ -38,6 +41,57 @@ async def bolna_web_call_session(payload: WebCallSessionRequest):
             detail=result.get("error", "Failed to create Bolna web-call session"),
         )
     return result["data"]
+
+
+@router.post("/bolna/request-call")
+async def bolna_request_call(payload: RequestCallRequest):
+    """Calls a citizen's mobile phone immediately using Bolna Agent 1 (JanSahayak Inbound)."""
+    raw_phone = payload.phone.strip().replace(" ", "").replace("-", "")
+    digits = "".join(ch for ch in raw_phone if ch.isdigit())
+    if len(digits) == 10:
+        target_phone = f"+91{digits}"
+    elif raw_phone.startswith("+") and len(digits) >= 10:
+        target_phone = f"+{digits}"
+    elif len(digits) == 12 and digits.startswith("91"):
+        target_phone = f"+{digits}"
+    else:
+        raise HTTPException(
+            status_code=400,
+            detail="Please enter a valid 10-digit Indian mobile number (e.g., 9876543210 or +919876543210).",
+        )
+
+    cfg = get_bolna_config()
+    if not cfg["api_key"] or not cfg["inbound_agent_id"]:
+        raise HTTPException(
+            status_code=400,
+            detail="Bolna Inbound Agent is not configured on the server yet.",
+        )
+
+    language = normalize_language(payload.language)
+    user_data = {
+        "citizen_name": (payload.citizen_name or "Anonymous Citizen").strip(),
+        "language": language,
+        "source": "website_callback",
+    }
+
+    result = await trigger_outbound_call(
+        recipient_phone_number=target_phone,
+        user_data=user_data,
+        agent_id=cfg["inbound_agent_id"],
+    )
+    if not result.get("ok"):
+        raise HTTPException(
+            status_code=result.get("status_code", 502),
+            detail=result.get("error", "Failed to initiate call via Bolna."),
+        )
+
+    data = result.get("data") if isinstance(result.get("data"), dict) else {}
+    return {
+        "ok": True,
+        "target_phone": target_phone,
+        "execution_id": data.get("execution_id") or data.get("id"),
+        "message": f"Calling {target_phone} now! Answer to report or track your civic complaint.",
+    }
 
 
 @router.post("/tools/register-complaint")

@@ -463,3 +463,22 @@ export async function simulateCall(payload) {
     body: JSON.stringify({ mode: "inbound", ...payload }),
   });
 }
+
+export async function requestAgentCall({
+  phone,
+  citizen_name = "Anonymous Citizen",
+  language = "en",
+}) {
+  if (USE_MOCK) {
+    return {
+      ok: true,
+      mode: "mock",
+      target_phone: phone,
+      message: `Mock mode: would call ${phone} via JanSahayak AI.`,
+    };
+  }
+  return request("/bolna/request-call", {
+    method: "POST",
+    body: JSON.stringify({ phone, citizen_name, language }),
+  });
+}

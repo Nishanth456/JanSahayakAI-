@@ -83,6 +83,12 @@ class WebCallSessionRequest(BaseModel):
     agent_id: Optional[str] = None
 
 
+class RequestCallRequest(BaseModel):
+    phone: str = Field(..., examples=["+919876543210"])
+    citizen_name: Optional[str] = Field(default="Anonymous Citizen")
+    language: Optional[str] = Field(default="en")
+
+
 class ToolRegisterComplaintRequest(BaseModel):
     citizen_name: str = Field(default="Anonymous Citizen")
     phone: str = Field(default="+910000000000")

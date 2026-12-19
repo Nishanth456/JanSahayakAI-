@@ -16,8 +16,8 @@ import {
   ThumbsUp,
 } from "lucide-react";
 import {
-  createWebCallSession,
   getPublicConfig,
+  requestAgentCall,
   submitComplaintFeedback,
   trackComplaint,
 } from "../api/client";
@@ -182,6 +182,8 @@ export default function CitizenPortal({
     outbound_call_enabled: false,
   });
   const [calling, setCalling] = useState(false);
+  const [phoneInput, setPhoneInput] = useState("");
+  const [callerName, setCallerName] = useState("");
   const [callBanner, setCallBanner] = useState(null);
   const [formOpen, setFormOpen] = useState(false);
 
@@ -210,28 +212,35 @@ export default function CitizenPortal({
     };
   }, []);
 
-  async function handleStartVoiceCall() {
+  async function handleStartVoiceCall(e) {
+    e?.preventDefault();
+    const cleaned = phoneInput.trim();
+    if (!cleaned) {
+      setCallBanner({
+        type: "error",
+        text: "Please enter your 10-digit mobile number (e.g., 9876543210) so JanSahayak AI can call you right away.",
+      });
+      return;
+    }
     setCalling(true);
     setCallBanner(null);
     try {
-      const session = await createWebCallSession({ language });
-      if (session?.mode === "mock") {
-        setCallBanner({
-          type: "info",
-          text: "Voice backend is in Mock Mode (web_call_enabled: false). Use 'Register via Form' or 'Simulate Voice Call' below, or flip USE_MOCK = false once connected.",
-        });
-      } else {
-        setCallBanner({
-          type: "success",
-          text: "Bolna web-call session created! Ready to stream audio via @bolna/web-call.",
-        });
-      }
+      const res = await requestAgentCall({
+        phone: cleaned,
+        citizen_name: callerName.trim() || "Anonymous Citizen",
+        language,
+      });
+      setCallBanner({
+        type: "success",
+        text: res?.message || `Calling ${cleaned} now! Please answer your phone.`,
+      });
+      onNotify?.(`Calling ${res?.target_phone || cleaned} via JanSahayak AI!`, "success");
     } catch (err) {
       setCallBanner({
         type: "error",
-        text: `Unable to start Bolna voice session: ${err.message}. Use the form or Simulate Call as backup.`,
+        text: `Unable to place call: ${err.message}`,
       });
-      onNotify?.("Could not connect to voice session endpoint", "error");
+      onNotify?.("Could not initiate phone call", "error");
     } finally {
       setCalling(false);
     }
@@ -332,47 +341,70 @@ export default function CitizenPortal({
             </div>
           </div>
 
-          {/* Primary Way #1: Talk via Website (Web-Call) */}
+          {/* Primary Way #1: Enter Mobile Number & Get Instant AI Call */}
           <div className="lg:col-span-5">
-            <div className="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-6 text-center space-y-4">
-              <button
-                onClick={handleStartVoiceCall}
-                disabled={calling}
-                className="mx-auto w-24 h-24 rounded-full bg-gradient-to-br from-emerald-400 to-blue-500 hover:from-emerald-300 hover:to-blue-400 flex items-center justify-center shadow-lg shadow-emerald-500/30 transition transform hover:scale-105 active:scale-95 disabled:opacity-70 cursor-pointer"
-                aria-label={copy.callNowBtn}
-              >
+            <form
+              onSubmit={handleStartVoiceCall}
+              className="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-6 text-center space-y-4"
+            >
+              <div className="mx-auto w-20 h-20 rounded-full bg-gradient-to-br from-emerald-400 to-blue-500 flex items-center justify-center shadow-lg shadow-emerald-500/30">
                 {calling ? (
-                  <Loader2 className="w-10 h-10 text-white animate-spin" />
+                  <Loader2 className="w-9 h-9 text-white animate-spin" />
                 ) : (
-                  <Mic className="w-10 h-10 text-white" />
+                  <PhoneCall className="w-9 h-9 text-white" />
                 )}
-              </button>
+              </div>
 
               <div>
                 <h2 className="text-xl font-bold">{copy.callNowBtn}</h2>
-                <p className="text-sm text-slate-200 mt-1">{copy.talkHint}</p>
+                <p className="text-sm text-slate-200 mt-1">
+                  Enter your mobile number — our AI will call you in seconds.
+                </p>
                 <div className="mt-1.5 text-[11px] text-emerald-200/90">
                   {publicConfig.web_call_enabled
-                    ? "WebRTC Voice Enabled"
-                    : "Preview Mode · Web-call activates with Bolna keys"}
+                    ? "Live Bolna.ai Calling Enabled"
+                    : "Preview Mode · Connecting to backend..."}
                 </div>
               </div>
 
+              <div className="space-y-2.5 text-left">
+                <input
+                  type="text"
+                  value={callerName}
+                  onChange={(e) => setCallerName(e.target.value)}
+                  placeholder="Your name (optional)"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white placeholder-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400"
+                />
+                <input
+                  type="tel"
+                  value={phoneInput}
+                  onChange={(e) => setPhoneInput(e.target.value)}
+                  placeholder="+91 98765 43210"
+                  required
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-white/15 border border-white/25 text-white placeholder-slate-300 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-400"
+                />
+              </div>
+
               <button
-                onClick={handleStartVoiceCall}
+                type="submit"
                 disabled={calling}
                 className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-sm transition cursor-pointer disabled:opacity-70"
               >
-                <Phone className="w-4 h-4" />
-                {copy.callNowBtn}
+                {calling ? (
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                ) : (
+                  <Phone className="w-4 h-4" />
+                )}
+                {calling ? "Dialing your phone..." : "Call Me Now"}
               </button>
 
               {/* Small backup demo button */}
               <button
+                type="button"
                 onClick={() => onOpenSimulate(language)}
                 className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-slate-200 border border-white/15 font-medium text-xs transition cursor-pointer"
               >
-                <PhoneCall className="w-3.5 h-3.5" />
+                <Mic className="w-3.5 h-3.5" />
                 {copy.simulateCallBtn} (Demo Backup)
               </button>
 
@@ -389,7 +421,7 @@ export default function CitizenPortal({
                   {callBanner.text}
                 </div>
               )}
-            </div>
+            </form>
           </div>
         </div>
       </section>
