@@ -292,6 +292,7 @@ def seed_database() -> None:
         )
 
         db.commit()
+        # No-op check keeping seed compatible with rating column
         print("Seeded 4 departments, 12 complaints, status history, and sample call logs.")
     finally:
         db.close()

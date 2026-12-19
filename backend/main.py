@@ -2,18 +2,32 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy import text
 
 from database import Base, engine
 import models  # noqa: F401 - ensure SQLAlchemy registers all tables
+from routers.bolna import router as bolna_router
+from routers.complaints import router as complaints_router
+
+
+def _ensure_sqlite_migrations() -> None:
+    """Safely add new columns to existing SQLite tables without losing seeded data."""
+    if not str(engine.url).startswith("sqlite"):
+        return
+    with engine.begin() as conn:
+        cols = {row[1] for row in conn.execute(text("PRAGMA table_info(complaints)")).fetchall()}
+        if "rating" not in cols:
+            conn.execute(text("ALTER TABLE complaints ADD COLUMN rating INTEGER"))
 
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     Base.metadata.create_all(bind=engine)
+    _ensure_sqlite_migrations()
     yield
 
 
-app = FastAPI(title="JanSahayak AI API", version="0.1.0", lifespan=lifespan)
+app = FastAPI(title="JanSahayak AI API", version="1.1.0", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
@@ -22,6 +36,9 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+app.include_router(complaints_router)
+app.include_router(bolna_router)
 
 
 @app.get("/api/health")

@@ -1,5 +1,5 @@
 from datetime import datetime
-from typing import Dict, List, Optional
+from typing import Any, Dict, List, Optional
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -53,6 +53,62 @@ class ComplaintStatusUpdate(BaseModel):
     remarks: Optional[str] = None
     severity: Optional[str] = None
     department_id: Optional[int] = None
+    auto_call_on_resolve: bool = Field(
+        default=True,
+        description="If true and status is Resolved/Resolved - Pending Verification, automatically calls the citizen via Bolna Agent 2.",
+    )
+
+
+class FeedbackRequest(BaseModel):
+    is_fixed: bool = Field(default=True)
+    rating: Optional[int] = Field(default=None, ge=1, le=5)
+    feedback: Optional[str] = None
+
+
+class PublicConfigOut(BaseModel):
+    bolna_inbound_phone: Optional[str] = None
+    web_call_enabled: bool
+    outbound_call_enabled: bool
+    supported_languages: List[str]
+
+
+class VerifyCallRequest(BaseModel):
+    call_purpose: str = Field(default="resolution_verification")
+    phone_override: Optional[str] = None
+    remarks: Optional[str] = None
+
+
+class WebCallSessionRequest(BaseModel):
+    user_data: Dict[str, Any] = Field(default_factory=dict)
+    agent_id: Optional[str] = None
+
+
+class ToolRegisterComplaintRequest(BaseModel):
+    citizen_name: str = Field(default="Anonymous Citizen")
+    phone: str = Field(default="+910000000000")
+    language: str = Field(default="en")
+    description: str
+    ward: str = Field(default="Ward 12")
+    category: Optional[str] = None
+    severity: Optional[str] = None
+
+
+class SimulateCallRequest(BaseModel):
+    mode: str = Field(default="inbound", description="inbound | outbound_verify")
+    # For inbound simulation
+    citizen_name: Optional[str] = "Ramesh Kumar"
+    phone: Optional[str] = "+919876543210"
+    language: Optional[str] = "te"
+    description: Optional[str] = "Drinking water pipe leaking near Ward 12 Main Road for 2 days. Road is flooded."
+    ward: Optional[str] = "Ward 12"
+    category: Optional[str] = None
+    severity: Optional[str] = None
+    transcript: Optional[str] = None
+    # For outbound_verify simulation
+    complaint_id: Optional[str] = None
+    is_fixed: Optional[bool] = False
+    rating: Optional[int] = Field(default=None, ge=1, le=5)
+    feedback: Optional[str] = "Water is still leaking on the road."
 
 
 class ComplaintOut(BaseModel):
@@ -74,6 +130,7 @@ class ComplaintOut(BaseModel):
     escalation_level: int
     citizen_verified: bool
     resolution_feedback: Optional[str] = None
+    rating: Optional[int] = None
     created_at: datetime
 
 

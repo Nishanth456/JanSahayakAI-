@@ -47,6 +47,7 @@ class Complaint(Base):
     escalation_level = Column(Integer, nullable=False, default=0)
     citizen_verified = Column(Boolean, nullable=False, default=False)
     resolution_feedback = Column(Text, nullable=True)
+    rating = Column(Integer, nullable=True)  # 1-5 citizen feedback rating
     created_at = Column(DateTime(timezone=True), nullable=False, default=utcnow)
 
     department = relationship("Department", back_populates="complaints")
