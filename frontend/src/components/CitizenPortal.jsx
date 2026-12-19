@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import {
   AlertTriangle,
+  ArrowUpRight,
   CheckCircle2,
   Clock,
   FileText,
@@ -11,6 +12,7 @@ import {
   Phone,
   PhoneCall,
   Search,
+  Sparkles,
   Star,
   ThumbsDown,
   ThumbsUp,
@@ -146,7 +148,7 @@ const LOCALIZED_COPY = {
 
 function StarRating({ value, onChange, readOnly = false }) {
   return (
-    <div className="inline-flex items-center gap-1">
+    <div className="inline-flex items-center gap-1.5 bg-white/[0.04] px-3 py-1.5 rounded-full border border-white/10">
       {[1, 2, 3, 4, 5].map((n) => (
         <button
           key={n}
@@ -157,9 +159,9 @@ function StarRating({ value, onChange, readOnly = false }) {
           aria-label={`${n} star${n > 1 ? "s" : ""}`}
         >
           <Star
-            className={`w-5 h-5 ${
+            className={`w-4 h-4 ${
               n <= (value || 0)
-                ? "fill-amber-400 text-amber-400 drop-shadow-[0_0_8px_rgba(251,191,36,0.5)]"
+                ? "fill-amber-400 text-amber-400 drop-shadow-[0_0_8px_rgba(251,191,36,0.6)]"
                 : "text-slate-600"
             }`}
           />
@@ -299,35 +301,58 @@ export default function CitizenPortal({
     trackedResult && trackedResult.status !== "Verified";
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-8">
-      {/* Hero 3D Command Card */}
-      <section className="glass-surface spotlight-card relative overflow-hidden rounded-3xl p-6 sm:p-10">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-8 pb-10 space-y-8">
+      {/* Hero Architectural Command Stage */}
+      <section className="hud-tile spotlight-card relative overflow-hidden rounded-[2rem] p-6 sm:p-10 lg:p-12">
         <div
-          className="absolute -top-28 -right-24 w-80 h-80 rounded-full blur-[90px] opacity-35 pointer-events-none"
-          style={{ background: "hsla(var(--cursor-hue, 168), 90%, 55%, 0.6)" }}
+          className="absolute -top-32 -right-24 w-96 h-96 rounded-full blur-[110px] opacity-30 pointer-events-none"
+          style={{ background: "hsla(var(--cursor-hue, 168), 90%, 55%, 0.65)" }}
         />
         <div
-          className="absolute -bottom-28 -left-24 w-80 h-80 rounded-full blur-[90px] opacity-30 pointer-events-none"
-          style={{ background: "hsla(var(--cursor-hue-alt, 215), 90%, 58%, 0.55)" }}
+          className="absolute -bottom-32 -left-24 w-96 h-96 rounded-full blur-[110px] opacity-25 pointer-events-none"
+          style={{ background: "hsla(var(--cursor-hue-alt, 215), 90%, 58%, 0.6)" }}
         />
 
-        <div className="relative grid lg:grid-cols-12 gap-8 items-center">
-          <div className="lg:col-span-7 space-y-5">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-400/30 text-xs font-semibold text-emerald-300 shadow-[0_0_24px_rgba(16,185,129,0.2)]">
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+        <div className="relative z-[2] grid lg:grid-cols-12 gap-10 items-center">
+          <div className="lg:col-span-7 space-y-6">
+            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-400/10 border border-emerald-400/30 text-xs font-semibold tracking-wide text-emerald-300 shadow-[0_0_24px_rgba(16,185,129,0.2)]">
+              <Sparkles className="w-3.5 h-3.5 text-emerald-300" />
               {copy.onlineBadge}
             </div>
 
-            <h1 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight leading-[1.12] bg-gradient-to-br from-white via-slate-100 to-emerald-200 bg-clip-text text-transparent">
+            <h1 className="font-display text-4xl sm:text-5xl lg:text-[3.5rem] font-bold tracking-[-0.03em] leading-[1.06] bg-gradient-to-br from-white via-slate-100 to-cyan-200 bg-clip-text text-transparent">
               {copy.heading}
             </h1>
-            <p className="text-slate-300 text-base sm:text-lg max-w-2xl leading-relaxed">
+
+            <p className="text-slate-300 text-base sm:text-lg max-w-xl leading-relaxed">
               {copy.subtitle}
             </p>
 
+            {/* Decorative Lifecycle Flow Strip */}
+            <div className="grid grid-cols-3 gap-2.5 max-w-xl pt-1">
+              {[
+                { step: "01", title: "Voice / Web", sub: "5 Languages" },
+                { step: "02", title: "AI Route", sub: "Dedup + SLA" },
+                { step: "03", title: "Call Verify", sub: "Citizen Rating" },
+              ].map((item) => (
+                <div
+                  key={item.step}
+                  className="rounded-2xl bg-white/[0.035] border border-white/10 px-3.5 py-2.5 backdrop-blur-md"
+                >
+                  <div className="font-mono text-[10px] font-bold text-cyan-300">
+                    STEP {item.step}
+                  </div>
+                  <div className="text-xs sm:text-sm font-bold text-white mt-0.5">
+                    {item.title}
+                  </div>
+                  <div className="text-[11px] text-slate-400">{item.sub}</div>
+                </div>
+              ))}
+            </div>
+
             {/* Language Selector */}
             <div className="pt-1">
-              <div className="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2.5">
+              <div className="text-[11px] font-bold uppercase tracking-[0.16em] text-slate-400 mb-3">
                 {copy.chooseLang}
               </div>
               <div className="flex flex-wrap gap-2">
@@ -335,12 +360,17 @@ export default function CitizenPortal({
                   <button
                     key={code}
                     onClick={() => setLanguage(code)}
-                    className={`px-4 py-2 rounded-xl text-sm font-semibold transition-all border cursor-pointer ${
+                    className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all border cursor-pointer ${
                       language === code
-                        ? "bg-gradient-to-r from-emerald-400 to-cyan-400 text-slate-950 border-transparent shadow-[0_0_24px_rgba(52,211,153,0.4)] scale-[1.03]"
-                        : "bg-white/5 text-slate-200 border-white/15 hover:bg-white/10 hover:border-white/30"
+                        ? "bg-gradient-to-r from-emerald-400 to-cyan-400 text-slate-950 border-transparent shadow-[0_0_24px_rgba(52,211,153,0.45)] scale-[1.03]"
+                        : "bg-white/[0.04] text-slate-200 border-white/15 hover:bg-white/10 hover:border-white/30"
                     }`}
                   >
+                    <span
+                      className={`w-1.5 h-1.5 rounded-full ${
+                        language === code ? "bg-slate-950" : "bg-cyan-400/60"
+                      }`}
+                    />
                     {meta.native}
                   </button>
                 ))}
@@ -348,180 +378,226 @@ export default function CitizenPortal({
             </div>
           </div>
 
-          {/* Primary Way #1: Enter Mobile Number & Get Instant AI Call */}
+          {/* Primary Way #1: Floating Voice HUD Dialer */}
           <div className="lg:col-span-5">
-            <TiltCard intensity={4} className="rounded-2xl">
+            <TiltCard intensity={5} className="rounded-[1.75rem]">
               <form
                 onSubmit={handleStartVoiceCall}
-                className="bg-slate-950/65 backdrop-blur-2xl border border-white/15 rounded-2xl p-6 text-center space-y-4 shadow-2xl"
+                className="bg-[#060a18]/85 backdrop-blur-2xl border border-white/15 rounded-[1.75rem] overflow-hidden shadow-2xl"
               >
-                <div className="relative mx-auto w-24 h-24 flex items-center justify-center">
-                  <span className="absolute inset-0 rounded-full border border-emerald-400/40 animate-voice-ring" />
-                  <span
-                    className="absolute inset-0 rounded-full border border-cyan-400/30 animate-voice-ring"
-                    style={{ animationDelay: "1.1s" }}
-                  />
-                  <div
-                    className="relative w-20 h-20 rounded-full flex items-center justify-center shadow-xl"
-                    style={{
-                      background:
-                        "linear-gradient(135deg, hsla(var(--cursor-hue, 168), 90%, 48%, 1), hsla(var(--cursor-hue-alt, 215), 90%, 56%, 1))",
-                      boxShadow: "0 12px 35px -6px hsla(var(--cursor-hue, 168), 90%, 55%, 0.6)",
-                    }}
+                {/* Mini HUD Top Strip */}
+                <div className="px-5 py-3 border-b border-white/10 bg-white/[0.03] flex items-center justify-between text-[11px]">
+                  <div className="flex items-center gap-1.5">
+                    <span className="w-2.5 h-2.5 rounded-full bg-emerald-400/80" />
+                    <span className="w-2.5 h-2.5 rounded-full bg-cyan-400/70" />
+                    <span className="w-2.5 h-2.5 rounded-full bg-indigo-400/70" />
+                  </div>
+                  <span className="font-mono text-emerald-300 font-semibold">
+                    {publicConfig.web_call_enabled
+                      ? "● BOLNA VOICE READY"
+                      : "● CONNECTING..."}
+                  </span>
+                </div>
+
+                <div className="p-6 text-center space-y-4">
+                  <div className="relative mx-auto w-24 h-24 flex items-center justify-center">
+                    <span className="absolute inset-0 rounded-full border border-emerald-400/45 animate-voice-ring" />
+                    <span
+                      className="absolute inset-0 rounded-full border border-cyan-400/35 animate-voice-ring"
+                      style={{ animationDelay: "1.1s" }}
+                    />
+                    <div
+                      className="relative w-20 h-20 rounded-full flex items-center justify-center shadow-xl"
+                      style={{
+                        background:
+                          "linear-gradient(135deg, hsla(var(--cursor-hue, 168), 90%, 48%, 1), hsla(var(--cursor-hue-alt, 215), 90%, 56%, 1))",
+                        boxShadow: "0 14px 36px -6px hsla(var(--cursor-hue, 168), 90%, 55%, 0.65)",
+                      }}
+                    >
+                      {calling ? (
+                        <Loader2 className="w-9 h-9 text-white animate-spin" />
+                      ) : (
+                        <PhoneCall className="w-9 h-9 text-white" />
+                      )}
+                    </div>
+                  </div>
+
+                  <div>
+                    <h2 className="font-display text-xl font-bold text-white">
+                      {copy.callNowBtn}
+                    </h2>
+                    <p className="text-xs sm:text-sm text-slate-300 mt-1">
+                      Enter your mobile number — our AI will call you in seconds.
+                    </p>
+                  </div>
+
+                  <div className="space-y-2.5 text-left">
+                    <input
+                      type="text"
+                      value={callerName}
+                      onChange={(e) => setCallerName(e.target.value)}
+                      placeholder="Your name (optional)"
+                      className="w-full px-4 py-2.5 rounded-full bg-white/[0.04] border border-white/15 text-white placeholder-slate-400 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400/70 focus:border-emerald-400/50 transition"
+                    />
+                    <input
+                      type="tel"
+                      value={phoneInput}
+                      onChange={(e) => setPhoneInput(e.target.value)}
+                      placeholder="+91 98765 43210"
+                      required
+                      className="w-full px-4 py-2.5 rounded-full bg-white/10 border border-white/20 text-white placeholder-slate-400 text-sm font-mono font-medium focus:outline-none focus:ring-2 focus:ring-emerald-400/70 focus:border-emerald-400/50 transition"
+                    />
+                  </div>
+
+                  <button
+                    type="submit"
+                    disabled={calling}
+                    className="btn-luminous w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-full bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400 text-slate-950 font-bold text-sm transition-all cursor-pointer disabled:opacity-70"
                   >
                     {calling ? (
-                      <Loader2 className="w-9 h-9 text-white animate-spin" />
+                      <Loader2 className="w-4 h-4 animate-spin" />
                     ) : (
-                      <PhoneCall className="w-9 h-9 text-white" />
+                      <Phone className="w-4 h-4" />
                     )}
-                  </div>
-                </div>
+                    {calling ? "Dialing your phone..." : "Call Me Now"}
+                  </button>
 
-                <div>
-                  <h2 className="text-xl font-bold text-white">{copy.callNowBtn}</h2>
-                  <p className="text-sm text-slate-300 mt-1">
-                    Enter your mobile number — our AI will call you in seconds.
-                  </p>
-                  <div className="mt-1.5 text-[11px] font-medium text-emerald-300">
-                    {publicConfig.web_call_enabled
-                      ? "● Live Bolna.ai Calling Enabled"
-                      : "● Preview Mode · Connecting to backend..."}
-                  </div>
-                </div>
-
-                <div className="space-y-2.5 text-left">
-                  <input
-                    type="text"
-                    value={callerName}
-                    onChange={(e) => setCallerName(e.target.value)}
-                    placeholder="Your name (optional)"
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-white/5 border border-white/15 text-white placeholder-slate-400 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400/70 focus:border-emerald-400/50 transition"
-                  />
-                  <input
-                    type="tel"
-                    value={phoneInput}
-                    onChange={(e) => setPhoneInput(e.target.value)}
-                    placeholder="+91 98765 43210"
-                    required
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white placeholder-slate-400 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-400/70 focus:border-emerald-400/50 transition"
-                  />
-                </div>
-
-                <button
-                  type="submit"
-                  disabled={calling}
-                  className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-gradient-to-r from-emerald-400 to-cyan-400 hover:from-emerald-300 hover:to-cyan-300 text-slate-950 font-bold text-sm transition-all shadow-[0_10px_30px_-8px_rgba(52,211,153,0.65)] hover:shadow-[0_14px_34px_-6px_rgba(52,211,153,0.8)] cursor-pointer disabled:opacity-70"
-                >
-                  {calling ? (
-                    <Loader2 className="w-4 h-4 animate-spin" />
-                  ) : (
-                    <Phone className="w-4 h-4" />
-                  )}
-                  {calling ? "Dialing your phone..." : "Call Me Now"}
-                </button>
-
-                {/* Small backup demo button */}
-                <button
-                  type="button"
-                  onClick={() => onOpenSimulate(language)}
-                  className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-slate-200 border border-white/15 font-medium text-xs transition cursor-pointer"
-                >
-                  <Mic className="w-3.5 h-3.5 text-cyan-300" />
-                  {copy.simulateCallBtn} (Demo Backup)
-                </button>
-
-                {callBanner && (
-                  <div
-                    className={`text-left text-xs rounded-xl p-3 border ${
-                      callBanner.type === "error"
-                        ? "bg-rose-500/20 border-rose-400/40 text-rose-100"
-                        : callBanner.type === "success"
-                        ? "bg-emerald-500/20 border-emerald-400/40 text-emerald-100"
-                        : "bg-sky-500/20 border-sky-400/40 text-sky-100"
-                    }`}
+                  {/* Small backup demo button */}
+                  <button
+                    type="button"
+                    onClick={() => onOpenSimulate(language)}
+                    className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-full bg-white/[0.04] hover:bg-white/10 text-slate-300 border border-white/10 font-medium text-xs transition cursor-pointer"
                   >
-                    {callBanner.text}
-                  </div>
-                )}
+                    <Mic className="w-3.5 h-3.5 text-cyan-300" />
+                    {copy.simulateCallBtn} (Demo Backup)
+                  </button>
+
+                  {callBanner && (
+                    <div
+                      className={`text-left text-xs rounded-2xl p-3 border ${
+                        callBanner.type === "error"
+                          ? "bg-rose-500/20 border-rose-400/40 text-rose-100"
+                          : callBanner.type === "success"
+                          ? "bg-emerald-500/20 border-emerald-400/40 text-emerald-100"
+                          : "bg-sky-500/20 border-sky-400/40 text-sky-100"
+                      }`}
+                    >
+                      {callBanner.text}
+                    </div>
+                  )}
+                </div>
               </form>
             </TiltCard>
           </div>
         </div>
       </section>
 
-      {/* Ways #2 & #3: Call via Mobile + Register via Form */}
+      {/* Ways #2 & #3: Horizontal Split Bento Intake Tiles */}
       <section className="grid md:grid-cols-2 gap-5">
-        <TiltCard className="glass-surface rounded-2xl p-6 flex items-start justify-between gap-4">
-          <div className="space-y-2.5">
-            <div className="w-11 h-11 rounded-xl bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 flex items-center justify-center shadow-[0_0_20px_rgba(16,185,129,0.2)]">
-              <Phone className="w-5 h-5" />
+        <TiltCard className="hud-tile rounded-3xl p-6 sm:p-7 relative overflow-hidden group">
+          <div className="absolute -right-4 -bottom-4 opacity-[0.07] group-hover:opacity-15 group-hover:scale-110 transition-all duration-300 pointer-events-none">
+            <Phone className="w-36 h-36 text-emerald-300" />
+          </div>
+          <div className="relative flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+            <div className="space-y-2 max-w-md">
+              <div className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.15em] text-emerald-300">
+                <span className="w-2 h-2 rounded-full bg-emerald-400" />
+                Direct Helpline
+              </div>
+              <h3 className="font-display text-xl font-bold text-white">
+                {copy.mobileCallTitle}
+              </h3>
+              <p className="text-sm text-slate-300">{copy.mobileCallDesc}</p>
             </div>
-            <h3 className="text-lg font-bold text-white">{copy.mobileCallTitle}</h3>
-            <p className="text-sm text-slate-300">{copy.mobileCallDesc}</p>
-            {publicConfig.bolna_inbound_phone ? (
-              <a
-                href={`tel:${publicConfig.bolna_inbound_phone}`}
-                className="inline-flex items-center gap-2 mt-1 px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 text-sm font-bold transition shadow-lg shadow-emerald-500/25"
-              >
-                <Phone className="w-4 h-4" />
-                {publicConfig.bolna_inbound_phone}
-              </a>
-            ) : (
-              <span className="inline-flex items-center gap-1.5 mt-1 px-3 py-1.5 rounded-full bg-white/5 text-slate-300 text-xs font-medium border border-white/15">
-                {copy.comingSoon}
-              </span>
-            )}
+            <div className="shrink-0">
+              {publicConfig.bolna_inbound_phone ? (
+                <a
+                  href={`tel:${publicConfig.bolna_inbound_phone}`}
+                  className="btn-luminous inline-flex items-center gap-2 px-5 py-3 rounded-full bg-gradient-to-r from-emerald-400 to-teal-400 text-slate-950 text-sm font-bold transition"
+                >
+                  <Phone className="w-4 h-4" />
+                  {publicConfig.bolna_inbound_phone}
+                </a>
+              ) : (
+                <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/[0.06] text-slate-200 text-xs font-semibold border border-white/15">
+                  <Clock className="w-3.5 h-3.5 text-emerald-300" />
+                  {copy.comingSoon}
+                </span>
+              )}
+            </div>
           </div>
         </TiltCard>
 
-        <TiltCard className="glass-surface rounded-2xl p-6 flex items-start justify-between gap-4">
-          <div className="space-y-2.5">
-            <div className="w-11 h-11 rounded-xl bg-cyan-500/15 border border-cyan-400/30 text-cyan-300 flex items-center justify-center shadow-[0_0_20px_rgba(56,189,248,0.2)]">
-              <FileText className="w-5 h-5" />
+        <TiltCard className="hud-tile rounded-3xl p-6 sm:p-7 relative overflow-hidden group">
+          <div className="absolute -right-4 -bottom-4 opacity-[0.07] group-hover:opacity-15 group-hover:scale-110 transition-all duration-300 pointer-events-none">
+            <FileText className="w-36 h-36 text-cyan-300" />
+          </div>
+          <div className="relative flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+            <div className="space-y-2 max-w-md">
+              <div className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.15em] text-cyan-300">
+                <span className="w-2 h-2 rounded-full bg-cyan-400" />
+                Instant Ticket
+              </div>
+              <h3 className="font-display text-xl font-bold text-white">
+                {copy.formTitle}
+              </h3>
+              <p className="text-sm text-slate-300">{copy.formDesc}</p>
             </div>
-            <h3 className="text-lg font-bold text-white">{copy.formTitle}</h3>
-            <p className="text-sm text-slate-300">{copy.formDesc}</p>
-            <button
-              onClick={() => setFormOpen(true)}
-              className="inline-flex items-center gap-2 mt-1 px-4 py-2.5 rounded-xl bg-gradient-to-r from-cyan-400 to-blue-500 hover:from-cyan-300 hover:to-blue-400 text-slate-950 text-sm font-bold transition shadow-lg shadow-cyan-500/25 cursor-pointer"
-            >
-              <FileText className="w-4 h-4" />
-              {copy.openFormBtn}
-            </button>
+            <div className="shrink-0">
+              <button
+                onClick={() => setFormOpen(true)}
+                className="btn-luminous inline-flex items-center gap-2 px-5 py-3 rounded-full bg-gradient-to-r from-cyan-400 to-indigo-400 text-slate-950 text-sm font-bold transition cursor-pointer"
+              >
+                <FileText className="w-4 h-4" />
+                {copy.openFormBtn}
+                <ArrowUpRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              </button>
+            </div>
           </div>
         </TiltCard>
       </section>
 
       {/* Track Status & Leave Feedback + Recent Complaints */}
       <section className="grid lg:grid-cols-12 gap-6" id="complaint-tracker">
-        <div className="lg:col-span-7 glass-surface rounded-2xl p-6 space-y-5">
-          <div>
-            <h2 className="text-xl font-bold text-white">{copy.trackerTitle}</h2>
-            <p className="text-sm text-slate-400 mt-0.5">{copy.trackerSubtitle}</p>
+        <div className="lg:col-span-7 hud-tile rounded-3xl p-6 sm:p-7 space-y-5">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <div className="text-[11px] font-bold uppercase tracking-[0.16em] text-cyan-300 mb-1">
+                Live Verification &amp; Lookup
+              </div>
+              <h2 className="font-display text-2xl font-bold text-white">
+                {copy.trackerTitle}
+              </h2>
+              <p className="text-sm text-slate-400 mt-0.5">{copy.trackerSubtitle}</p>
+            </div>
           </div>
 
-          <form onSubmit={handleTrack} className="flex flex-col sm:flex-row gap-2.5">
+          {/* Unified Pill Search Bar */}
+          <form
+            onSubmit={handleTrack}
+            className="flex flex-col sm:flex-row gap-2 p-1.5 rounded-2xl sm:rounded-full bg-black/35 border border-white/15 focus-within:border-cyan-400/60 focus-within:ring-2 focus-within:ring-cyan-400/25 transition"
+          >
             <div className="relative flex-1">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <Search className="w-4 h-4 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="JSA-2026-006 or +919876543215"
-                className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white/5 border border-white/15 text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-cyan-400/70 text-sm"
+                className="w-full pl-11 pr-4 py-2.5 bg-transparent text-white placeholder-slate-400 focus:outline-none text-sm font-mono"
               />
             </div>
             <button
               type="submit"
               disabled={trackingLoading}
-              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-cyan-400 to-indigo-500 hover:from-cyan-300 hover:to-indigo-400 text-slate-950 font-bold text-sm transition shadow-lg shadow-cyan-500/20 cursor-pointer disabled:opacity-70"
+              className="inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl sm:rounded-full bg-gradient-to-r from-cyan-400 to-indigo-500 hover:from-cyan-300 hover:to-indigo-400 text-slate-950 font-bold text-sm transition shadow-lg shadow-cyan-500/25 cursor-pointer disabled:opacity-70"
             >
               {trackingLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : copy.trackBtn}
             </button>
           </form>
 
           {trackedError && (
-            <div className="flex items-center gap-2 text-sm text-rose-200 bg-rose-500/15 border border-rose-400/30 rounded-xl p-3">
+            <div className="flex items-center gap-2 text-sm text-rose-200 bg-rose-500/15 border border-rose-400/30 rounded-2xl p-3.5">
               <AlertTriangle className="w-4 h-4 shrink-0 text-rose-400" />
               {trackedError}
             </div>
@@ -529,15 +605,15 @@ export default function CitizenPortal({
 
           {trackedResult && (
             <div className="space-y-4">
-              <div className="glass-subcard rounded-2xl p-5 space-y-4">
+              <div className="glass-subcard rounded-2xl p-5 space-y-4 border-l-4 border-l-cyan-400">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="font-mono font-bold text-white">
+                      <span className="font-mono font-bold text-base text-white">
                         {trackedResult.id}
                       </span>
                       <span
-                        className={`px-2.5 py-0.5 rounded-full text-xs font-medium border ${
+                        className={`px-2.5 py-0.5 rounded-full text-xs font-semibold border ${
                           STATUS_STYLES[trackedResult.status] ||
                           "bg-slate-500/20 text-slate-200 border-slate-400/30"
                         }`}
@@ -545,79 +621,86 @@ export default function CitizenPortal({
                         {trackedResult.status}
                       </span>
                       <span
-                        className={`px-2 py-0.5 rounded-full text-xs font-medium border ${
+                        className={`px-2 py-0.5 rounded-full text-xs font-semibold border ${
                           SEVERITY_STYLES[trackedResult.severity] || ""
                         }`}
                       >
                         {trackedResult.severity}
                       </span>
                       {trackedResult.rating ? (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-300 text-xs font-semibold">
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-300 text-xs font-semibold">
                           <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
                           {trackedResult.rating}/5
                         </span>
                       ) : null}
                     </div>
-                    <p className="text-sm text-slate-200 mt-2">
+                    <p className="text-sm text-slate-100 mt-2.5 leading-relaxed">
                       {trackedResult.description}
                     </p>
-                    <div className="text-xs text-slate-400 mt-1.5">
+                    <div className="text-xs text-slate-400 mt-2">
                       {trackedResult.ward} · {trackedResult.category} · Assigned to{" "}
-                      <span className="font-medium text-slate-200">
+                      <span className="font-semibold text-cyan-200">
                         {trackedResult.department?.name || "Pending"}
                       </span>
                     </div>
                   </div>
                   <button
                     onClick={() => onSelectComplaint(trackedResult.id)}
-                    className="text-xs font-semibold text-cyan-300 hover:text-cyan-200 cursor-pointer"
+                    className="px-3 py-1.5 rounded-full bg-white/5 border border-white/10 text-xs font-semibold text-cyan-300 hover:bg-cyan-400/15 hover:border-cyan-400/35 transition cursor-pointer"
                   >
                     {copy.openDetails}
                   </button>
                 </div>
 
-                {/* Status History */}
+                {/* Vertical Glowing Timeline */}
                 {trackedResult.status_history?.length > 0 && (
-                  <div className="border-t border-white/10 pt-3 space-y-2.5">
-                    <div className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                  <div className="border-t border-white/10 pt-4 space-y-3">
+                    <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
                       Status Timeline
                     </div>
-                    {trackedResult.status_history.map((h) => (
-                      <div key={h.id} className="flex items-start gap-2.5 text-sm">
-                        {h.new_status === "Verified" ? (
-                          <CheckCircle2 className="w-4 h-4 text-emerald-400 mt-0.5 shrink-0" />
-                        ) : (
-                          <Clock className="w-4 h-4 text-cyan-400 mt-0.5 shrink-0" />
-                        )}
-                        <div>
-                          <div className="font-medium text-slate-100">
-                            {h.new_status}{" "}
+                    <div className="border-l-2 border-white/10 pl-4 space-y-3">
+                      {trackedResult.status_history.map((h) => (
+                        <div key={h.id} className="relative text-sm">
+                          <span
+                            className={`absolute -left-[23px] top-1 w-3 h-3 rounded-full border-2 border-[#080d1d] ${
+                              h.new_status === "Verified"
+                                ? "bg-emerald-400 shadow-[0_0_10px_rgba(52,211,153,0.9)]"
+                                : "bg-cyan-400 shadow-[0_0_10px_rgba(34,211,238,0.8)]"
+                            }`}
+                          />
+                          <div className="font-semibold text-slate-100 flex items-center gap-2">
+                            {h.new_status === "Verified" ? (
+                              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+                            ) : (
+                              <Clock className="w-3.5 h-3.5 text-cyan-400" />
+                            )}
+                            {h.new_status}
                             <span className="text-xs font-normal text-slate-400">
                               · {formatTimestamp(h.timestamp)}
                             </span>
                           </div>
                           {h.remarks && (
-                            <p className="text-xs text-slate-400">{h.remarks}</p>
+                            <p className="text-xs text-slate-400 mt-0.5">{h.remarks}</p>
                           )}
                         </div>
-                      </div>
-                    ))}
+                      ))}
+                    </div>
                   </div>
                 )}
 
                 {/* Call Transcripts */}
                 {trackedResult.call_logs?.length > 0 && (
                   <div className="border-t border-white/10 pt-3 space-y-2">
-                    <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-400">
+                    <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">
                       <MessageSquareText className="w-3.5 h-3.5" />
                       Call Transcripts ({trackedResult.call_logs.length})
                     </div>
                     {trackedResult.call_logs.map((log) => (
                       <div
                         key={log.id}
-                        className="bg-slate-950/60 border border-white/10 rounded-xl p-3 text-xs text-slate-200 whitespace-pre-line"
+                        className="bg-black/40 border border-white/10 rounded-xl p-3.5 text-xs text-slate-200 whitespace-pre-line"
                       >
-                        <div className="text-[10px] font-semibold uppercase text-slate-400 mb-1">
+                        <div className="text-[10px] font-bold uppercase tracking-wider text-cyan-300 mb-1">
                           {log.direction} call · {formatTimestamp(log.created_at)}
                         </div>
                         {log.transcript}
@@ -631,7 +714,7 @@ export default function CitizenPortal({
               {showFeedbackCard && (
                 <form
                   onSubmit={handleSubmitFeedback}
-                  className="border border-indigo-400/30 bg-gradient-to-br from-indigo-950/60 to-emerald-950/40 rounded-2xl p-5 space-y-4 backdrop-blur-md"
+                  className="border border-indigo-400/35 bg-gradient-to-br from-indigo-950/70 to-emerald-950/45 rounded-2xl p-5 space-y-4 backdrop-blur-md"
                 >
                   <div>
                     <h3 className="text-sm font-bold text-white">
@@ -646,9 +729,9 @@ export default function CitizenPortal({
                     <button
                       type="button"
                       onClick={() => setIsFixed(true)}
-                      className={`flex-1 inline-flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold border transition cursor-pointer ${
+                      className={`flex-1 inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-full text-xs font-bold border transition cursor-pointer ${
                         isFixed
-                          ? "bg-emerald-500 text-slate-950 border-emerald-400 shadow-[0_0_18px_rgba(16,185,129,0.35)]"
+                          ? "bg-emerald-400 text-slate-950 border-emerald-300 shadow-[0_0_20px_rgba(16,185,129,0.4)]"
                           : "bg-white/5 text-slate-200 border-white/15 hover:bg-white/10"
                       }`}
                     >
@@ -658,9 +741,9 @@ export default function CitizenPortal({
                     <button
                       type="button"
                       onClick={() => setIsFixed(false)}
-                      className={`flex-1 inline-flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold border transition cursor-pointer ${
+                      className={`flex-1 inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-full text-xs font-bold border transition cursor-pointer ${
                         !isFixed
-                          ? "bg-rose-500 text-white border-rose-400 shadow-[0_0_18px_rgba(244,63,94,0.35)]"
+                          ? "bg-rose-500 text-white border-rose-400 shadow-[0_0_20px_rgba(244,63,94,0.4)]"
                           : "bg-white/5 text-slate-200 border-white/15 hover:bg-white/10"
                       }`}
                     >
@@ -681,13 +764,13 @@ export default function CitizenPortal({
                     value={feedbackText}
                     onChange={(e) => setFeedbackText(e.target.value)}
                     placeholder="Share optional feedback on resolution quality..."
-                    className="w-full px-3 py-2 rounded-xl bg-white/5 border border-white/15 text-white placeholder-slate-400 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-400/70"
+                    className="w-full px-4 py-2.5 rounded-2xl bg-black/30 border border-white/15 text-white placeholder-slate-400 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-400/70"
                   />
 
                   <button
                     type="submit"
                     disabled={submittingFeedback}
-                    className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-indigo-500 to-cyan-500 hover:from-indigo-400 hover:to-cyan-400 text-white text-xs font-bold transition shadow-lg shadow-indigo-500/25 cursor-pointer disabled:opacity-60"
+                    className="btn-luminous w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-full bg-gradient-to-r from-indigo-500 to-cyan-400 hover:from-indigo-400 hover:to-cyan-300 text-slate-950 text-xs font-bold transition cursor-pointer disabled:opacity-60"
                   >
                     {submittingFeedback && <Loader2 className="w-4 h-4 animate-spin" />}
                     {submittingFeedback ? "Submitting..." : "Submit Confirmation & Feedback"}
@@ -699,7 +782,7 @@ export default function CitizenPortal({
 
           {!trackedResult && !trackedError && (
             <div className="flex flex-wrap items-center gap-2 text-xs text-slate-400 pt-1">
-              <HelpCircle className="w-4 h-4 text-slate-400" />
+              <HelpCircle className="w-4 h-4 text-cyan-400" />
               {copy.tryLookup}
               {["JSA-2026-006", "JSA-2026-001", "JSA-2026-010"].map((sample) => (
                 <button
@@ -709,7 +792,7 @@ export default function CitizenPortal({
                     setQuery(sample);
                     handleTrack(null, sample);
                   }}
-                  className="font-mono px-2 py-0.5 rounded-md bg-white/5 border border-white/10 text-cyan-300 hover:bg-cyan-500/15 hover:border-cyan-400/30 transition cursor-pointer"
+                  className="font-mono px-3 py-1 rounded-full bg-white/[0.04] border border-white/10 text-cyan-300 hover:bg-cyan-400/15 hover:border-cyan-400/35 transition cursor-pointer"
                 >
                   {sample}
                 </button>
@@ -718,35 +801,61 @@ export default function CitizenPortal({
           )}
         </div>
 
-        {/* Recent Activity */}
-        <div className="lg:col-span-5 glass-surface rounded-2xl p-6 space-y-4">
-          <h2 className="text-xl font-bold text-white">{copy.recentTitle}</h2>
+        {/* Recent Activity Feed */}
+        <div className="lg:col-span-5 hud-tile rounded-3xl p-6 sm:p-7 space-y-4">
+          <div className="flex items-center justify-between">
+            <div>
+              <div className="text-[11px] font-bold uppercase tracking-[0.16em] text-emerald-300 mb-1">
+                Live Stream
+              </div>
+              <h2 className="font-display text-2xl font-bold text-white">
+                {copy.recentTitle}
+              </h2>
+            </div>
+            <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse shadow-[0_0_12px_rgba(52,211,153,0.9)]" />
+          </div>
+
           <div className="space-y-3">
-            {recentComplaints.map((c) => (
-              <button
-                key={c.id}
-                onClick={() => onSelectComplaint(c.id)}
-                className="w-full text-left p-4 rounded-2xl bg-white/[0.03] border border-white/10 hover:border-cyan-400/40 hover:bg-white/[0.07] hover:-translate-y-0.5 transition-all cursor-pointer"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono text-xs font-bold text-white">{c.id}</span>
-                  <span
-                    className={`px-2 py-0.5 rounded-full text-[11px] font-medium border ${
-                      STATUS_STYLES[c.status] || "bg-slate-500/20 text-slate-200 border-slate-400/30"
-                    }`}
-                  >
-                    {c.status}
-                  </span>
-                </div>
-                <p className="text-sm text-slate-200 mt-1.5 line-clamp-2">{c.description}</p>
-                <div className="flex items-center justify-between text-xs text-slate-400 mt-2">
-                  <span>
-                    {c.ward} · {c.category}
-                  </span>
-                  <span>{formatRelativeTime(c.created_at)}</span>
-                </div>
-              </button>
-            ))}
+            {recentComplaints.map((c) => {
+              const accentBar =
+                c.severity === "Critical"
+                  ? "border-l-rose-400"
+                  : c.severity === "High"
+                  ? "border-l-orange-400"
+                  : "border-l-cyan-400";
+              return (
+                <button
+                  key={c.id}
+                  onClick={() => onSelectComplaint(c.id)}
+                  className={`group w-full text-left p-4 rounded-2xl bg-white/[0.03] border border-white/10 border-l-4 ${accentBar} hover:border-white/25 hover:bg-white/[0.07] hover:-translate-y-0.5 transition-all cursor-pointer`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-mono text-xs font-bold px-2.5 py-0.5 rounded-full bg-white/5 border border-white/10 text-white">
+                      {c.id}
+                    </span>
+                    <span
+                      className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${
+                        STATUS_STYLES[c.status] || "bg-slate-500/20 text-slate-200 border-slate-400/30"
+                      }`}
+                    >
+                      {c.status}
+                    </span>
+                  </div>
+                  <p className="text-sm text-slate-100 mt-2.5 line-clamp-2 leading-relaxed">
+                    {c.description}
+                  </p>
+                  <div className="flex items-center justify-between text-xs text-slate-400 mt-2.5">
+                    <span className="font-medium text-slate-300">
+                      {c.ward} · {c.category}
+                    </span>
+                    <span className="inline-flex items-center gap-1 text-cyan-300">
+                      {formatRelativeTime(c.created_at)}
+                      <ArrowUpRight className="w-3.5 h-3.5 opacity-0 group-hover:opacity-100 transition-opacity" />
+                    </span>
+                  </div>
+                </button>
+              );
+            })}
           </div>
         </div>
       </section>

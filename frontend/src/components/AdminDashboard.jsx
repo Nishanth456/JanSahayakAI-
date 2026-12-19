@@ -70,11 +70,14 @@ export default function AdminDashboard({
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-7 space-y-6">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-8 pb-10 space-y-7">
       {/* Header Row */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight bg-gradient-to-r from-white via-slate-100 to-cyan-200 bg-clip-text text-transparent">
+          <div className="text-[11px] font-bold uppercase tracking-[0.18em] text-cyan-300 mb-1">
+            Civic Telemetry &amp; Operations
+          </div>
+          <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight bg-gradient-to-r from-white via-slate-100 to-cyan-200 bg-clip-text text-transparent">
             Municipal Command Center
           </h1>
           <p className="text-sm text-slate-400 mt-0.5">
@@ -85,9 +88,9 @@ export default function AdminDashboard({
         <div className="flex items-center gap-2.5 flex-wrap">
           <button
             onClick={onToggleAutoRefresh}
-            className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold border transition cursor-pointer backdrop-blur-md ${
+            className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold border transition cursor-pointer backdrop-blur-md ${
               autoRefresh
-                ? "bg-emerald-500/15 text-emerald-300 border-emerald-400/35 shadow-[0_0_18px_rgba(16,185,129,0.2)]"
+                ? "bg-emerald-500/15 text-emerald-300 border-emerald-400/35 shadow-[0_0_18px_rgba(16,185,129,0.25)]"
                 : "bg-white/5 text-slate-300 border-white/15"
             }`}
           >
@@ -101,89 +104,98 @@ export default function AdminDashboard({
 
           <button
             onClick={onManualRefresh}
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-white/5 border border-white/15 hover:bg-white/10 text-slate-200 text-xs font-semibold transition cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white/5 border border-white/15 hover:bg-white/10 text-slate-200 text-xs font-semibold transition cursor-pointer"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
             Refresh
           </button>
 
           {lastSynced && (
-            <span className="text-xs text-slate-400">
-              Synced {formatRelativeTime(lastSynced)}
+            <span className="text-xs font-mono text-slate-400 px-2.5 py-1 rounded-full bg-white/[0.03] border border-white/10">
+              {formatRelativeTime(lastSynced)}
             </span>
           )}
         </div>
       </div>
 
       {error && (
-        <div className="flex items-center gap-2 p-3.5 rounded-2xl bg-rose-500/15 border border-rose-400/35 text-sm text-rose-200">
+        <div className="flex items-center gap-2 p-4 rounded-2xl bg-rose-500/15 border border-rose-400/35 text-sm text-rose-200">
           <AlertTriangle className="w-4 h-4 shrink-0 text-rose-400" />
           <span>{error}</span>
         </div>
       )}
 
-      {/* KPI Strip */}
+      {/* Command HUD KPI Strip */}
       <section className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <TiltCard className="glass-surface rounded-2xl p-5 border-t-2 border-t-cyan-400/60">
-          <div className="flex items-center justify-between text-slate-400 text-xs font-semibold uppercase tracking-wider">
-            <span>Total Complaints</span>
-            <FileText className="w-4 h-4 text-cyan-400" />
+        <TiltCard className="hud-tile rounded-3xl p-5 sm:p-6 relative overflow-hidden">
+          <FileText className="w-20 h-20 text-cyan-400 opacity-[0.07] absolute -right-2 -bottom-2 pointer-events-none" />
+          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-cyan-500/15 border border-cyan-400/30 text-[10px] font-bold uppercase tracking-wider text-cyan-300">
+            Total Intake
           </div>
-          <div className="font-display text-3xl font-bold text-white mt-2">
+          <div className="font-display tabular-nums text-4xl sm:text-5xl font-bold text-white mt-3">
             {summary?.total ?? "—"}
           </div>
-          <div className="text-xs text-slate-400 mt-1">All registered tickets</div>
+          <div className="text-xs text-slate-400 mt-1.5">All registered tickets</div>
+          <div className="h-1 w-14 rounded-full bg-gradient-to-r from-cyan-400 to-blue-500 mt-4" />
         </TiltCard>
 
-        <TiltCard className="glass-surface rounded-2xl p-5 border-t-2 border-t-emerald-400/60">
-          <div className="flex items-center justify-between text-slate-400 text-xs font-semibold uppercase tracking-wider">
-            <span>Citizen Verified</span>
-            <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+        <TiltCard className="hud-tile rounded-3xl p-5 sm:p-6 relative overflow-hidden">
+          <CheckCircle2 className="w-20 h-20 text-emerald-400 opacity-[0.08] absolute -right-2 -bottom-2 pointer-events-none" />
+          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-[10px] font-bold uppercase tracking-wider text-emerald-300">
+            Citizen Verified
           </div>
-          <div className="font-display text-3xl font-bold text-emerald-300 mt-2">
+          <div className="font-display tabular-nums text-4xl sm:text-5xl font-bold text-emerald-300 mt-3">
             {summary?.resolved ?? "—"}
           </div>
-          <div className="text-xs text-slate-400 mt-1">
+          <div className="text-xs text-slate-400 mt-1.5">
             {resolvedPct}% verified by citizens
           </div>
+          <div className="h-1 w-14 rounded-full bg-gradient-to-r from-emerald-400 to-teal-500 mt-4" />
         </TiltCard>
 
-        <TiltCard className="glass-surface rounded-2xl p-5 border-t-2 border-t-amber-400/60">
-          <div className="flex items-center justify-between text-slate-400 text-xs font-semibold uppercase tracking-wider">
-            <span>Pending Action</span>
-            <Clock className="w-4 h-4 text-amber-400" />
+        <TiltCard className="hud-tile rounded-3xl p-5 sm:p-6 relative overflow-hidden">
+          <Clock className="w-20 h-20 text-amber-400 opacity-[0.08] absolute -right-2 -bottom-2 pointer-events-none" />
+          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/30 text-[10px] font-bold uppercase tracking-wider text-amber-300">
+            Pending Queue
           </div>
-          <div className="font-display text-3xl font-bold text-white mt-2">
+          <div className="font-display tabular-nums text-4xl sm:text-5xl font-bold text-white mt-3">
             {summary?.pending ?? "—"}
           </div>
-          <div className="text-xs text-slate-400 mt-1">Open, in progress or reopened</div>
+          <div className="text-xs text-slate-400 mt-1.5">Open, in progress or reopened</div>
+          <div className="h-1 w-14 rounded-full bg-gradient-to-r from-amber-400 to-orange-500 mt-4" />
         </TiltCard>
 
-        <TiltCard className="glass-surface rounded-2xl p-5 border-t-2 border-t-rose-400/60">
-          <div className="flex items-center justify-between text-slate-400 text-xs font-semibold uppercase tracking-wider">
-            <span>High / Critical</span>
-            <AlertTriangle className="w-4 h-4 text-rose-400" />
+        <TiltCard className="hud-tile rounded-3xl p-5 sm:p-6 relative overflow-hidden">
+          <AlertTriangle className="w-20 h-20 text-rose-400 opacity-[0.09] absolute -right-2 -bottom-2 pointer-events-none" />
+          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-rose-500/15 border border-rose-400/30 text-[10px] font-bold uppercase tracking-wider text-rose-300">
+            High / Critical
           </div>
-          <div className="font-display text-3xl font-bold text-rose-300 mt-2">
+          <div className="font-display tabular-nums text-4xl sm:text-5xl font-bold text-rose-300 mt-3">
             {summary?.high_priority ?? "—"}
           </div>
-          <div className="text-xs text-slate-400 mt-1">Require immediate attention</div>
+          <div className="text-xs text-slate-400 mt-1.5">Require immediate attention</div>
+          <div className="h-1 w-14 rounded-full bg-gradient-to-r from-rose-400 to-red-500 mt-4" />
         </TiltCard>
       </section>
 
       {/* AI Insights + Category Breakdown */}
-      <section className="grid lg:grid-cols-12 gap-4">
-        <div className="lg:col-span-7 glass-surface spotlight-card rounded-2xl p-5 space-y-3 border border-emerald-400/20">
-          <div className="flex items-center gap-2 text-emerald-300 text-xs font-semibold uppercase tracking-wider">
-            <Sparkles className="w-4 h-4" />
-            JanSahayak AI Insights
+      <section className="grid lg:grid-cols-12 gap-5">
+        <div className="lg:col-span-7 hud-tile spotlight-card rounded-3xl p-6 space-y-4 border-emerald-400/20">
+          <div className="flex items-center justify-between">
+            <div className="inline-flex items-center gap-2 text-emerald-300 text-xs font-bold uppercase tracking-[0.16em]">
+              <Sparkles className="w-4 h-4" />
+              JanSahayak AI Insights
+            </div>
+            <span className="px-2.5 py-0.5 rounded-full bg-emerald-400/10 border border-emerald-400/25 font-mono text-[10px] text-emerald-300">
+              LIVE ENGINE
+            </span>
           </div>
-          <ul className="space-y-2">
+          <ul className="space-y-2.5">
             {(summary?.ai_insights || []).length > 0 ? (
               summary.ai_insights.map((insight, idx) => (
                 <li
                   key={idx}
-                  className="flex items-start gap-2.5 text-sm text-slate-100 bg-white/[0.04] border border-white/10 rounded-xl px-3.5 py-2.5"
+                  className="flex items-start gap-3 text-sm text-slate-100 bg-white/[0.035] border border-white/10 border-l-4 border-l-emerald-400 rounded-2xl px-4 py-3"
                 >
                   <TrendingUp className="w-4 h-4 text-emerald-300 mt-0.5 shrink-0" />
                   <span>{insight}</span>
@@ -195,24 +207,24 @@ export default function AdminDashboard({
           </ul>
         </div>
 
-        <div className="lg:col-span-5 glass-surface rounded-2xl p-5 space-y-3.5">
-          <div className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+        <div className="lg:col-span-5 hud-tile rounded-3xl p-6 space-y-4">
+          <div className="text-xs font-bold uppercase tracking-[0.16em] text-slate-400">
             Distribution by Category
           </div>
-          <div className="space-y-3">
+          <div className="space-y-3.5">
             {CATEGORIES.map((cat) => {
               const count = summary?.by_category?.[cat] || 0;
               const pct =
                 summary?.total > 0 ? Math.round((count / summary.total) * 100) : 0;
               return (
-                <div key={cat} className="space-y-1">
+                <div key={cat} className="space-y-1.5">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="font-medium text-slate-200">{cat}</span>
-                    <span className="text-slate-400">
-                      {count} ({pct}%)
+                    <span className="font-semibold text-slate-100">{cat}</span>
+                    <span className="font-mono text-slate-300 px-2 py-0.5 rounded-full bg-white/5 border border-white/10">
+                      {count} · {pct}%
                     </span>
                   </div>
-                  <div className="h-2 bg-white/5 rounded-full overflow-hidden border border-white/5">
+                  <div className="h-2.5 bg-black/40 rounded-full overflow-hidden border border-white/10 p-0.5">
                     <div
                       className={`h-full rounded-full transition-all duration-500 ${
                         CATEGORY_COLORS[cat] || "bg-slate-400"
@@ -228,28 +240,28 @@ export default function AdminDashboard({
       </section>
 
       {/* Sub-tabs: Table vs Ward Cluster Grid */}
-      <div className="flex items-center justify-between gap-4 border-b border-white/10 pb-3">
-        <div className="flex items-center gap-2">
+      <div className="flex items-center justify-between gap-4 border-b border-white/10 pb-3.5">
+        <div className="inline-flex items-center gap-1.5 bg-black/30 p-1 rounded-full border border-white/10">
           <button
             onClick={() => setSubTab("table")}
-            className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold transition cursor-pointer ${
+            className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition cursor-pointer ${
               subTab === "table"
-                ? "bg-gradient-to-r from-emerald-400 to-cyan-400 text-slate-950 shadow-[0_0_20px_rgba(52,211,153,0.3)]"
-                : "bg-white/5 text-slate-300 border border-white/10 hover:bg-white/10"
+                ? "bg-gradient-to-r from-emerald-400 to-cyan-400 text-slate-950 shadow-[0_0_20px_rgba(52,211,153,0.35)]"
+                : "text-slate-300 hover:text-white"
             }`}
           >
-            <Filter className="w-4 h-4" />
+            <Filter className="w-3.5 h-3.5" />
             Complaints Queue ({filtered.length})
           </button>
           <button
             onClick={() => setSubTab("wards")}
-            className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold transition cursor-pointer ${
+            className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition cursor-pointer ${
               subTab === "wards"
-                ? "bg-gradient-to-r from-cyan-400 to-indigo-400 text-slate-950 shadow-[0_0_20px_rgba(56,189,248,0.3)]"
-                : "bg-white/5 text-slate-300 border border-white/10 hover:bg-white/10"
+                ? "bg-gradient-to-r from-cyan-400 to-indigo-400 text-slate-950 shadow-[0_0_20px_rgba(56,189,248,0.35)]"
+                : "text-slate-300 hover:text-white"
             }`}
           >
-            <Map className="w-4 h-4" />
+            <Map className="w-3.5 h-3.5" />
             Ward Clusters
           </button>
         </div>
@@ -262,7 +274,7 @@ export default function AdminDashboard({
               setWardFilter("");
               setSearch("");
             }}
-            className="text-xs font-semibold text-cyan-300 hover:underline cursor-pointer"
+            className="px-3.5 py-1.5 rounded-full bg-cyan-500/15 border border-cyan-400/30 text-xs font-semibold text-cyan-300 hover:bg-cyan-500/25 transition cursor-pointer"
           >
             Clear filters
           </button>
@@ -272,24 +284,24 @@ export default function AdminDashboard({
       {subTab === "wards" ? (
         <WardClusterGrid complaints={complaints} onSelectWard={handleWardSelect} />
       ) : (
-        <section className="glass-surface rounded-2xl overflow-hidden">
-          {/* Filters */}
+        <section className="hud-tile rounded-3xl overflow-hidden">
+          {/* Pill Filters */}
           <div className="p-4 border-b border-white/10 grid sm:grid-cols-2 lg:grid-cols-4 gap-3 bg-white/[0.02]">
             <div className="relative">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search ID, citizen, ward..."
-                className="w-full pl-9 pr-3 py-2 rounded-xl bg-white/5 border border-white/15 text-white placeholder-slate-400 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-400/70"
+                className="w-full pl-10 pr-4 py-2 rounded-full bg-black/35 border border-white/15 text-white placeholder-slate-400 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-400/70"
               />
             </div>
 
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="px-3 py-2 rounded-xl bg-white/5 border border-white/15 text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-400/70"
+              className="px-4 py-2 rounded-full bg-black/35 border border-white/15 text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-400/70"
             >
               <option value="">All Statuses</option>
               {STATUSES.map((s) => (
@@ -302,7 +314,7 @@ export default function AdminDashboard({
             <select
               value={categoryFilter}
               onChange={(e) => setCategoryFilter(e.target.value)}
-              className="px-3 py-2 rounded-xl bg-white/5 border border-white/15 text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-400/70"
+              className="px-4 py-2 rounded-full bg-black/35 border border-white/15 text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-400/70"
             >
               <option value="">All Categories</option>
               {CATEGORIES.map((c) => (
@@ -315,7 +327,7 @@ export default function AdminDashboard({
             <select
               value={wardFilter}
               onChange={(e) => setWardFilter(e.target.value)}
-              className="px-3 py-2 rounded-xl bg-white/5 border border-white/15 text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-400/70"
+              className="px-4 py-2 rounded-full bg-black/35 border border-white/15 text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-400/70"
             >
               <option value="">All Wards</option>
               {WARDS.map((w) => (
@@ -329,7 +341,7 @@ export default function AdminDashboard({
           {/* Table */}
           <div className="overflow-x-auto">
             <table className="w-full text-sm text-left">
-              <thead className="bg-white/[0.03] text-slate-400 text-xs uppercase tracking-wider border-b border-white/10">
+              <thead className="bg-black/30 text-slate-400 text-[11px] font-bold uppercase tracking-wider border-b border-white/10">
                 <tr>
                   <th className="py-3.5 px-4">ID / Lang</th>
                   <th className="py-3.5 px-4">Issue &amp; Citizen</th>
@@ -350,42 +362,52 @@ export default function AdminDashboard({
                 ) : (
                   filtered.map((c) => {
                     const sla = getSlaInfo(c.sla_deadline, c.status);
-                    const langMeta = LANGUAGE_META[c.language] || { flag: c.language.toUpperCase() };
+                    const langMeta = LANGUAGE_META[c.language] || {
+                      flag: c.language.toUpperCase(),
+                    };
+                    const initial = (c.citizen_name || "C").charAt(0).toUpperCase();
                     return (
                       <tr
                         key={c.id}
                         onClick={() => onSelectComplaint(c.id)}
-                        className="hover:bg-white/[0.06] transition cursor-pointer"
+                        className="hover:bg-white/[0.06] transition cursor-pointer group"
                       >
-                        <td className="py-3.5 px-4 whitespace-nowrap align-top">
-                          <div className="font-mono font-bold text-white">{c.id}</div>
-                          <span className="inline-block mt-1 px-1.5 py-0.5 rounded bg-white/10 text-slate-300 text-[10px] font-semibold">
+                        <td className="py-4 px-4 whitespace-nowrap align-top">
+                          <div className="font-mono font-bold text-white group-hover:text-cyan-300 transition">
+                            {c.id}
+                          </div>
+                          <span className="inline-block mt-1 px-2 py-0.5 rounded-full bg-white/10 text-slate-300 text-[10px] font-bold">
                             {langMeta.flag}
                           </span>
                         </td>
-                        <td className="py-3.5 px-4 max-w-sm align-top">
+                        <td className="py-4 px-4 max-w-sm align-top">
                           <div className="font-medium text-slate-100 line-clamp-1">
                             {c.description}
                           </div>
-                          <div className="text-xs text-slate-400 mt-0.5 flex items-center gap-2 flex-wrap">
-                            <span>{c.citizen_name}</span>
+                          <div className="text-xs text-slate-400 mt-1.5 flex items-center gap-2 flex-wrap">
+                            <span className="inline-flex items-center gap-1.5">
+                              <span className="w-5 h-5 rounded-full bg-gradient-to-br from-cyan-400/30 to-indigo-400/30 border border-white/15 flex items-center justify-center text-[10px] font-bold text-white">
+                                {initial}
+                              </span>
+                              {c.citizen_name}
+                            </span>
                             {c.duplicate_group_id && (
-                              <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-400/30 text-[10px] font-semibold">
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-400/30 text-[10px] font-semibold">
                                 <Layers className="w-3 h-3" />
                                 {c.duplicate_group_id}
                               </span>
                             )}
                             {c.escalation_level > 0 && (
-                              <span className="px-1.5 py-0.5 rounded bg-red-500/20 border border-red-400/35 text-red-300 text-[10px] font-bold">
+                              <span className="px-2 py-0.5 rounded-full bg-red-500/20 border border-red-400/35 text-red-300 text-[10px] font-bold">
                                 L{c.escalation_level} Escalated
                               </span>
                             )}
                           </div>
                         </td>
-                        <td className="py-3.5 px-4 whitespace-nowrap align-top">
-                          <div className="font-medium text-slate-200">{c.ward}</div>
+                        <td className="py-4 px-4 whitespace-nowrap align-top">
+                          <div className="font-semibold text-slate-100">{c.ward}</div>
                           <span
-                            className={`inline-block mt-1 px-2 py-0.5 rounded-full text-[11px] font-medium border ${
+                            className={`inline-block mt-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium border ${
                               CATEGORY_BADGE_STYLES[c.category] ||
                               "bg-slate-500/20 text-slate-300 border-slate-400/30"
                             }`}
@@ -393,7 +415,7 @@ export default function AdminDashboard({
                             {c.category}
                           </span>
                         </td>
-                        <td className="py-3.5 px-4 whitespace-nowrap align-top">
+                        <td className="py-4 px-4 whitespace-nowrap align-top">
                           <span
                             className={`inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold border ${
                               SEVERITY_STYLES[c.severity] || ""
@@ -402,7 +424,7 @@ export default function AdminDashboard({
                             {c.severity}
                           </span>
                         </td>
-                        <td className="py-3.5 px-4 whitespace-nowrap align-top">
+                        <td className="py-4 px-4 whitespace-nowrap align-top">
                           <span
                             className={`inline-block px-2.5 py-0.5 rounded-full text-xs font-medium border ${
                               STATUS_STYLES[c.status] || "bg-slate-500/20 text-slate-300"
@@ -411,9 +433,9 @@ export default function AdminDashboard({
                             {c.status}
                           </span>
                         </td>
-                        <td className="py-3.5 px-4 whitespace-nowrap align-top text-xs">
+                        <td className="py-4 px-4 whitespace-nowrap align-top text-xs">
                           {c.rating ? (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-400/30 font-semibold">
+                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-400/30 font-semibold">
                               <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
                               {c.rating}/5
                             </span>
@@ -421,9 +443,9 @@ export default function AdminDashboard({
                             <span className="text-slate-500">—</span>
                           )}
                         </td>
-                        <td className="py-3.5 px-4 whitespace-nowrap align-top text-xs">
+                        <td className="py-4 px-4 whitespace-nowrap align-top text-xs font-mono">
                           <span
-                            className={`font-medium ${
+                            className={`font-semibold ${
                               sla.breached
                                 ? "text-rose-400"
                                 : sla.urgent

@@ -56,14 +56,16 @@ export default function ComplaintFormModal({
         className="absolute inset-0 bg-slate-950/75 backdrop-blur-sm"
         onClick={handleResetAndClose}
       />
-      <div className="relative w-full max-w-lg glass-surface rounded-3xl shadow-2xl overflow-hidden text-slate-100">
+      <div className="relative w-full max-w-lg hud-tile rounded-3xl shadow-2xl overflow-hidden text-slate-100">
         <div className="px-6 py-4 bg-gradient-to-r from-cyan-500/20 to-indigo-500/20 border-b border-white/10 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-cyan-400/20 border border-cyan-400/35 text-cyan-300 flex items-center justify-center">
+            <div className="w-9 h-9 rounded-full bg-cyan-400/20 border border-cyan-400/35 text-cyan-300 flex items-center justify-center">
               <FileText className="w-4 h-4" />
             </div>
             <div>
-              <h2 className="font-bold leading-tight text-white">Register Complaint</h2>
+              <h2 className="font-display font-bold leading-tight text-white">
+                Register Complaint
+              </h2>
               <p className="text-[11px] text-slate-300">
                 Submit directly via web form · Instant AI routing &amp; dedup
               </p>
@@ -71,7 +73,7 @@ export default function ComplaintFormModal({
           </div>
           <button
             onClick={handleResetAndClose}
-            className="p-1.5 rounded-lg hover:bg-white/10 text-slate-300 cursor-pointer"
+            className="p-1.5 rounded-full bg-white/5 hover:bg-white/10 text-slate-300 cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -97,7 +99,7 @@ export default function ComplaintFormModal({
               </div>
 
               {result.duplicate_group_id && (
-                <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-indigo-500/20 border border-indigo-400/35 text-indigo-200 text-xs font-semibold">
+                <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-indigo-500/20 border border-indigo-400/35 text-indigo-200 text-xs font-semibold">
                   <Layers className="w-4 h-4" />
                   Possible duplicate detected! Linked to {result.duplicate_group_id}
                 </div>
@@ -110,7 +112,7 @@ export default function ComplaintFormModal({
                     handleResetAndClose();
                     onOpenComplaint?.(id);
                   }}
-                  className="flex-1 px-4 py-2.5 rounded-xl bg-gradient-to-r from-cyan-400 to-indigo-500 hover:from-cyan-300 hover:to-indigo-400 text-slate-950 text-sm font-bold transition cursor-pointer"
+                  className="btn-luminous flex-1 px-4 py-2.5 rounded-full bg-gradient-to-r from-cyan-400 to-indigo-500 hover:from-cyan-300 hover:to-indigo-400 text-slate-950 text-sm font-bold transition cursor-pointer"
                 >
                   View Complaint Details
                 </button>
@@ -119,7 +121,7 @@ export default function ComplaintFormModal({
                     setResult(null);
                     setDescription("");
                   }}
-                  className="px-4 py-2.5 rounded-xl border border-white/15 hover:bg-white/10 text-slate-200 text-sm font-medium transition cursor-pointer"
+                  className="px-4 py-2.5 rounded-full border border-white/15 hover:bg-white/10 text-slate-200 text-sm font-medium transition cursor-pointer"
                 >
                   Submit Another
                 </button>
@@ -137,7 +139,7 @@ export default function ComplaintFormModal({
                     value={citizenName}
                     onChange={(e) => setCitizenName(e.target.value)}
                     placeholder="e.g. Ramesh Kumar"
-                    className="w-full px-3 py-2 rounded-xl bg-white/5 border border-white/15 text-white placeholder-slate-400 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-400/70"
+                    className="w-full px-4 py-2 rounded-full bg-black/35 border border-white/15 text-white placeholder-slate-400 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-400/70"
                     required
                   />
                 </div>
@@ -150,7 +152,7 @@ export default function ComplaintFormModal({
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
                     placeholder="+919876543210"
-                    className="w-full px-3 py-2 rounded-xl bg-white/5 border border-white/15 text-white placeholder-slate-400 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-400/70"
+                    className="w-full px-4 py-2 rounded-full bg-black/35 border border-white/15 text-white placeholder-slate-400 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-400/70"
                     required
                   />
                 </div>
@@ -164,7 +166,7 @@ export default function ComplaintFormModal({
                   <select
                     value={language}
                     onChange={(e) => setLanguage(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl bg-white/5 border border-white/15 text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-400/70"
+                    className="w-full px-4 py-2 rounded-full bg-black/35 border border-white/15 text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-400/70"
                   >
                     {Object.entries(LANGUAGE_META).map(([code, m]) => (
                       <option key={code} value={code}>
@@ -180,7 +182,7 @@ export default function ComplaintFormModal({
                   <select
                     value={ward}
                     onChange={(e) => setWard(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl bg-white/5 border border-white/15 text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-400/70"
+                    className="w-full px-4 py-2 rounded-full bg-black/35 border border-white/15 text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-400/70"
                   >
                     {WARDS.map((w) => (
                       <option key={w} value={w}>
@@ -200,7 +202,7 @@ export default function ComplaintFormModal({
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="Describe the civic issue, landmark, and how long it has persisted..."
-                  className="w-full px-3 py-2 rounded-xl bg-white/5 border border-white/15 text-white placeholder-slate-400 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-400/70"
+                  className="w-full px-4 py-2.5 rounded-2xl bg-black/35 border border-white/15 text-white placeholder-slate-400 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-400/70"
                   required
                 />
               </div>
@@ -214,7 +216,7 @@ export default function ComplaintFormModal({
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-cyan-400 to-indigo-500 hover:from-cyan-300 hover:to-indigo-400 text-slate-950 font-bold text-sm transition shadow-lg shadow-cyan-500/25 cursor-pointer disabled:opacity-60"
+                className="btn-luminous w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-gradient-to-r from-cyan-400 to-indigo-500 hover:from-cyan-300 hover:to-indigo-400 text-slate-950 font-bold text-sm transition cursor-pointer disabled:opacity-60"
               >
                 {submitting && <Loader2 className="w-4 h-4 animate-spin" />}
                 {submitting ? "Submitting..." : "Submit Complaint"}
