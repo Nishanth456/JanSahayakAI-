@@ -1,0 +1,228 @@
+import { useState } from "react";
+import { CheckCircle2, FileText, Layers, Loader2, X } from "lucide-react";
+import { createComplaint } from "../api/client";
+import { WARDS } from "../api/mockData";
+import { LANGUAGE_META } from "../utils/formatters";
+
+export default function ComplaintFormModal({
+  isOpen,
+  initialLanguage = "en",
+  onClose,
+  onCreated,
+  onOpenComplaint,
+}) {
+  const [citizenName, setCitizenName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [language, setLanguage] = useState(initialLanguage);
+  const [ward, setWard] = useState("Ward 12");
+  const [description, setDescription] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [result, setResult] = useState(null);
+  const [error, setError] = useState("");
+
+  if (!isOpen) return null;
+
+  async function handleSubmit(e) {
+    e.preventDefault();
+    setSubmitting(true);
+    setError("");
+    try {
+      const created = await createComplaint({
+        citizen_name: citizenName.trim() || "Anonymous Citizen",
+        phone: phone.trim(),
+        language,
+        ward,
+        description: description.trim(),
+      });
+      setResult(created);
+      await onCreated?.(created);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  function handleResetAndClose() {
+    setResult(null);
+    setError("");
+    setDescription("");
+    onClose();
+  }
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+      <div
+        className="absolute inset-0 bg-slate-900/50 backdrop-blur-[1px]"
+        onClick={handleResetAndClose}
+      />
+      <div className="relative w-full max-w-lg bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden">
+        <div className="px-6 py-4 bg-blue-600 text-white flex items-center justify-between">
+          <div className="flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-xl bg-white/15 flex items-center justify-center">
+              <FileText className="w-4 h-4" />
+            </div>
+            <div>
+              <h2 className="font-bold leading-tight">Register Complaint</h2>
+              <p className="text-[11px] text-blue-100">
+                Submit directly via web form · Instant AI routing &amp; dedup
+              </p>
+            </div>
+          </div>
+          <button
+            onClick={handleResetAndClose}
+            className="p-1.5 rounded-lg hover:bg-white/15 text-blue-100 cursor-pointer"
+          >
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+
+        <div className="p-6">
+          {result ? (
+            <div className="text-center space-y-4 py-2">
+              <div className="mx-auto w-14 h-14 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center">
+                <CheckCircle2 className="w-8 h-8" />
+              </div>
+              <div>
+                <div className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                  Complaint Registered
+                </div>
+                <div className="text-2xl font-mono font-bold text-slate-900 mt-1">
+                  {result.id}
+                </div>
+                <p className="text-sm text-slate-600 mt-1">
+                  Assigned to <strong>{result.department?.name || result.category}</strong> ·
+                  Severity: <strong>{result.severity}</strong>
+                </p>
+              </div>
+
+              {result.duplicate_group_id && (
+                <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-800 text-xs font-semibold">
+                  <Layers className="w-4 h-4" />
+                  Possible duplicate detected! Linked to {result.duplicate_group_id}
+                </div>
+              )}
+
+              <div className="flex gap-2.5 pt-2">
+                <button
+                  onClick={() => {
+                    const id = result.id;
+                    handleResetAndClose();
+                    onOpenComplaint?.(id);
+                  }}
+                  className="flex-1 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold transition cursor-pointer"
+                >
+                  View Complaint Details
+                </button>
+                <button
+                  onClick={() => {
+                    setResult(null);
+                    setDescription("");
+                  }}
+                  className="px-4 py-2.5 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 text-sm font-medium transition cursor-pointer"
+                >
+                  Submit Another
+                </button>
+              </div>
+            </div>
+          ) : (
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div className="grid sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-medium text-slate-700 mb-1">
+                    Full Name
+                  </label>
+                  <input
+                    type="text"
+                    value={citizenName}
+                    onChange={(e) => setCitizenName(e.target.value)}
+                    placeholder="e.g. Ramesh Kumar"
+                    className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    required
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-slate-700 mb-1">
+                    Phone Number
+                  </label>
+                  <input
+                    type="tel"
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                    placeholder="+919876543210"
+                    className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    required
+                  />
+                </div>
+              </div>
+
+              <div className="grid sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-medium text-slate-700 mb-1">
+                    Language
+                  </label>
+                  <select
+                    value={language}
+                    onChange={(e) => setLanguage(e.target.value)}
+                    className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  >
+                    {Object.entries(LANGUAGE_META).map(([code, m]) => (
+                      <option key={code} value={code}>
+                        {m.label} ({code})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-slate-700 mb-1">
+                    Ward
+                  </label>
+                  <select
+                    value={ward}
+                    onChange={(e) => setWard(e.target.value)}
+                    className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  >
+                    {WARDS.map((w) => (
+                      <option key={w} value={w}>
+                        {w}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-medium text-slate-700 mb-1">
+                  Issue Description
+                </label>
+                <textarea
+                  rows={3}
+                  value={description}
+                  onChange={(e) => setDescription(e.target.value)}
+                  placeholder="Describe the civic issue, landmark, and how long it has persisted..."
+                  className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  required
+                />
+              </div>
+
+              {error && (
+                <div className="text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-xl p-2.5">
+                  {error}
+                </div>
+              )}
+
+              <button
+                type="submit"
+                disabled={submitting}
+                className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm transition cursor-pointer disabled:opacity-60"
+              >
+                {submitting && <Loader2 className="w-4 h-4 animate-spin" />}
+                {submitting ? "Submitting..." : "Submit Complaint"}
+              </button>
+            </form>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
