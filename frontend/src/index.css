@@ -264,3 +264,15 @@
     animation: none !important;
   }
 }
+
+/* Dark theme for free OpenStreetMap tiles (no API key required) */
+.dark-osm-map .leaflet-tile-pane {
+  filter: invert(100%) hue-rotate(180deg) brightness(92%) contrast(92%) saturate(85%);
+}
+.dark-osm-map .leaflet-control-attribution {
+  background: rgba(5, 8, 20, 0.78) !important;
+  color: #94a3b8 !important;
+}
+.dark-osm-map .leaflet-control-attribution a {
+  color: #38bdf8 !important;
+}

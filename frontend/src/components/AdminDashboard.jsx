@@ -7,7 +7,6 @@ import {
   FileText,
   Filter,
   Layers,
-  Map,
   Play,
   RefreshCw,
   Search,
@@ -28,7 +27,6 @@ import {
 } from "../utils/formatters";
 import BengaluruCityMap from "./BengaluruCityMap";
 import TiltCard from "./TiltCard";
-import WardClusterGrid from "./WardClusterGrid";
 
 export default function AdminDashboard({
   complaints,
@@ -42,7 +40,6 @@ export default function AdminDashboard({
   onSelectComplaint,
   onNotify,
 }) {
-  const [subTab, setSubTab] = useState("table"); // table | wards
   const [quickFilter, setQuickFilter] = useState("all"); // all | Critical | High | Medium | Low | resolved
   const [statusFilter, setStatusFilter] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("");
@@ -321,34 +318,14 @@ export default function AdminDashboard({
         onSelectComplaint={onSelectComplaint}
       />
 
-      {/* Sub-tabs: Table vs Area Cluster Grid */}
+      {/* Complaints Queue Header */}
       <div className="flex items-center justify-between gap-4 border-b border-white/10 pb-3.5">
-        <div className="inline-flex items-center gap-1.5 bg-black/30 p-1 rounded-full border border-white/10">
-          <button
-            onClick={() => setSubTab("table")}
-            className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition cursor-pointer ${
-              subTab === "table"
-                ? "bg-gradient-to-r from-emerald-400 to-cyan-400 text-slate-950 shadow-[0_0_20px_rgba(52,211,153,0.35)]"
-                : "text-slate-300 hover:text-white"
-            }`}
-          >
-            <Filter className="w-3.5 h-3.5" />
-            Complaints Queue ({filtered.length})
-          </button>
-          <button
-            onClick={() => setSubTab("wards")}
-            className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition cursor-pointer ${
-              subTab === "wards"
-                ? "bg-gradient-to-r from-cyan-400 to-indigo-400 text-slate-950 shadow-[0_0_20px_rgba(56,189,248,0.35)]"
-                : "text-slate-300 hover:text-white"
-            }`}
-          >
-            <Map className="w-3.5 h-3.5" />
-            Bengaluru Area Clusters
-          </button>
+        <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gradient-to-r from-emerald-400 to-cyan-400 text-slate-950 text-xs sm:text-sm font-semibold shadow-[0_0_20px_rgba(52,211,153,0.35)]">
+          <Filter className="w-3.5 h-3.5" />
+          Complaints Queue ({filtered.length})
         </div>
 
-        {hasFilters && subTab === "table" && (
+        {hasFilters && (
           <button
             onClick={() => {
               setQuickFilter("all");
@@ -364,10 +341,7 @@ export default function AdminDashboard({
         )}
       </div>
 
-      {subTab === "wards" ? (
-        <WardClusterGrid complaints={complaints} onSelectWard={handleWardSelect} />
-      ) : (
-        <section className="hud-tile rounded-3xl overflow-hidden">
+      <section className="hud-tile rounded-3xl overflow-hidden">
           {/* Quick Priority / Resolved Pills */}
           <div className="px-4 pt-4 pb-2 flex flex-wrap items-center gap-2 bg-white/[0.02]">
             {[
@@ -645,7 +619,6 @@ export default function AdminDashboard({
             </table>
           </div>
         </section>
-      )}
     </div>
   );
 }

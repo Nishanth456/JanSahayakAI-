@@ -28,6 +28,31 @@ def _ensure_sqlite_migrations() -> None:
         for col_name, ddl in migrations.items():
             if col_name not in cols:
                 conn.execute(text(ddl))
+        # Migrate legacy generic ward names to Bengaluru areas
+        ward_to_area = {
+            "Ward 12": ("Koramangala", "Near Sony World Signal"),
+            "Ward 8": ("Indiranagar", "Near 100 Feet Road Metro"),
+            "Ward 5": ("BTM Layout", "Near BTM Water Tank"),
+            "Ward 3": ("Jayanagar", "Near 4th Block Complex"),
+        }
+        for old_ward, (new_area, default_landmark) in ward_to_area.items():
+            conn.execute(
+                text(
+                    "UPDATE complaints SET ward = :area, area = COALESCE(area, :area), "
+                    "landmark = COALESCE(landmark, :landmark) WHERE ward = :old_ward"
+                ),
+                {"area": new_area, "landmark": default_landmark, "old_ward": old_ward},
+            )
+        conn.execute(
+            text(
+                "UPDATE departments SET ward = CASE ward "
+                "WHEN 'Ward 12' THEN 'Koramangala' "
+                "WHEN 'Ward 8' THEN 'Indiranagar' "
+                "WHEN 'Ward 5' THEN 'BTM Layout' "
+                "WHEN 'Ward 3' THEN 'Jayanagar' "
+                "ELSE ward END"
+            )
+        )
 
 
 async def _daily_checkin_loop() -> None:

@@ -87,9 +87,8 @@ export default function BengaluruCityMap({ complaints, onSelectComplaint }) {
       attributionControl: true,
     });
 
-    L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
-      attribution: "&copy; OpenStreetMap &copy; CARTO",
-      subdomains: "abcd",
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      attribution: "&copy; OpenStreetMap contributors",
       maxZoom: 19,
     }).addTo(map);
 
@@ -162,7 +161,7 @@ export default function BengaluruCityMap({ complaints, onSelectComplaint }) {
         </span>
       </div>
 
-      <div ref={containerRef} className="w-full h-[320px] sm:h-[360px] bg-[#0a0f1e] z-0" />
+      <div ref={containerRef} className="dark-osm-map w-full h-[320px] sm:h-[360px] bg-[#0a0f1e] z-0" />
 
       <div className="px-5 py-3 border-t border-white/10 bg-black/30 flex flex-wrap items-center justify-between gap-3 text-xs">
         <div className="flex flex-wrap items-center gap-4">
