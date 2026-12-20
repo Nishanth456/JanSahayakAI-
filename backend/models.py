@@ -35,14 +35,18 @@ class Complaint(Base):
     id = Column(String(32), primary_key=True, index=True)  # e.g., JSA-2026-001
     citizen_name = Column(String(120), nullable=False, default="Anonymous Citizen")
     phone = Column(String(30), nullable=False, index=True)
-    language = Column(String(10), nullable=False, default="en")  # en | hi | te | ta
+    language = Column(String(10), nullable=False, default="en")  # en | hi | te | ta | kn
     category = Column(String(80), nullable=False, index=True)
     description = Column(Text, nullable=False)
     ward = Column(String(50), nullable=False, index=True)
+    area = Column(String(150), nullable=True)
+    landmark = Column(String(150), nullable=True)
     severity = Column(String(20), nullable=False, default="Medium")  # Low | Medium | High | Critical
     status = Column(String(50), nullable=False, default="Open", index=True)
     department_id = Column(Integer, ForeignKey("departments.id"), nullable=True)
     duplicate_group_id = Column(String(64), nullable=True, index=True)
+    inflow_count = Column(Integer, nullable=False, default=1)
+    last_dept_checkin_at = Column(DateTime(timezone=True), nullable=True)
     sla_deadline = Column(DateTime(timezone=True), nullable=True)
     escalation_level = Column(Integer, nullable=False, default=0)
     citizen_verified = Column(Boolean, nullable=False, default=False)

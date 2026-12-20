@@ -19,6 +19,10 @@ from services.bolna import (
     parse_boolean,
     trigger_outbound_call,
 )
+from services.dispatch import (
+    dispatch_to_department,
+    trigger_citizen_resolution_callback,
+)
 from services.intelligence import (
     create_complaint_record,
     normalize_language,
@@ -95,7 +99,7 @@ async def bolna_request_call(payload: RequestCallRequest):
 
 
 @router.post("/tools/register-complaint")
-def tool_register_complaint(payload: ToolRegisterComplaintRequest, db: Session = Depends(get_db)):
+async def tool_register_complaint(payload: ToolRegisterComplaintRequest, db: Session = Depends(get_db)):
     """Mid-call Bolna Custom Function: creates ticket and returns ID + duplicate warning in <50ms."""
     complaint, dup_count = create_complaint_record(
         db,
@@ -104,14 +108,22 @@ def tool_register_complaint(payload: ToolRegisterComplaintRequest, db: Session =
         language=payload.language,
         description=payload.description,
         ward=payload.ward,
+        area=payload.area,
+        landmark=payload.landmark,
         category=payload.category,
         severity=payload.severity,
         source_remark="Registered live mid-call via Bolna Custom Function.",
     )
+    dispatch_res = await dispatch_to_department(db, complaint, call_purpose="department_dispatch")
     dept_name = complaint.department.name if complaint.department else complaint.category
     duplicate_message = (
         f" Note: {dup_count} similar open complaint(s) already exist in {complaint.ward} under incident {complaint.duplicate_group_id}."
         if complaint.duplicate_group_id and dup_count > 0
+        else ""
+    )
+    dispatch_message = (
+        f" The {dept_name} team has been notified immediately due to priority or inflow."
+        if dispatch_res.get("dispatched")
         else ""
     )
     return {
@@ -119,12 +131,17 @@ def tool_register_complaint(payload: ToolRegisterComplaintRequest, db: Session =
         "category": complaint.category,
         "severity": complaint.severity,
         "ward": complaint.ward,
+        "area": complaint.area,
+        "landmark": complaint.landmark,
         "department": dept_name,
+        "inflow_count": complaint.inflow_count,
+        "department_dispatched": bool(dispatch_res.get("dispatched")),
         "duplicate_group_id": complaint.duplicate_group_id,
         "duplicate_count": dup_count,
         "spoken_confirmation": (
             f"Your complaint has been registered with ID {complaint.id} "
-            f"and routed to the {dept_name} department with {complaint.severity} priority.{duplicate_message}"
+            f"and routed to the {dept_name} department with {complaint.severity} priority."
+            f"{duplicate_message}{dispatch_message}"
         ),
     }
 
@@ -228,6 +245,8 @@ async def bolna_inbound_webhook(payload: Dict[str, Any], db: Session = Depends(g
         default=transcript[:300] if transcript else "Civic grievance reported via voice call.",
     )
     ward = extract_field(extracted, "ward", "location", default="Ward 12")
+    area = extract_field(extracted, "area", "street", "colony")
+    landmark = extract_field(extracted, "landmark", "nearby_landmark")
     citizen_name = extract_field(extracted, "citizen_name", "name", default="Voice Caller")
     category = extract_field(extracted, "category", "issue_type")
     severity = extract_field(extracted, "severity", "priority")
@@ -239,6 +258,8 @@ async def bolna_inbound_webhook(payload: Dict[str, Any], db: Session = Depends(g
         language=language,
         description=str(description),
         ward=str(ward),
+        area=str(area) if area else None,
+        landmark=str(landmark) if landmark else None,
         category=str(category) if category else None,
         severity=str(severity) if severity else None,
         source_remark="Registered via Bolna inbound post-call webhook.",
@@ -248,12 +269,14 @@ async def bolna_inbound_webhook(payload: Dict[str, Any], db: Session = Depends(g
         direction="inbound",
         outcome="registered",
     )
+    dispatch_res = await dispatch_to_department(db, complaint, call_purpose="department_dispatch")
     return {
         "ok": True,
         "action": "created",
         "complaint_id": complaint.id,
         "duplicate_group_id": complaint.duplicate_group_id,
         "duplicate_count": dup_count,
+        "department_dispatched": bool(dispatch_res.get("dispatched")),
     }
 
 
@@ -292,9 +315,132 @@ async def bolna_outbound_webhook(payload: Dict[str, Any], db: Session = Depends(
     if not complaint:
         raise HTTPException(status_code=404, detail=f"Complaint {complaint_id} not found")
 
-    is_fixed_raw = extract_field(extracted, "is_fixed", "resolved", "issue_fixed")
-    is_fixed = parse_boolean(is_fixed_raw)
+    call_purpose = str(
+        extract_field(extracted, "call_purpose")
+        or user_data.get("call_purpose")
+        or "citizen_resolution_callback"
+    ).strip().lower()
+
     feedback = extract_field(extracted, "feedback", "remarks", "Call Summary", default="")
+    old_status = complaint.status
+
+    if call_purpose == "department_dispatch":
+        if complaint.status == "Open":
+            complaint.status = "Department Informed"
+        complaint.last_dept_checkin_at = utcnow()
+        outcome = "department_informed"
+        remark = f"Department confirmed receipt of complaint {complaint.id}. {feedback}".strip()
+        db.add(
+            StatusHistory(
+                complaint_id=complaint.id,
+                old_status=old_status,
+                new_status=complaint.status,
+                remarks=remark,
+                timestamp=utcnow(),
+            )
+        )
+        db.add(
+            CallLog(
+                execution_id=execution_id,
+                complaint_id=complaint.id,
+                direction="outbound",
+                language="en",
+                transcript=transcript,
+                recording_url=recording_url,
+                outcome=outcome,
+                created_at=utcnow(),
+            )
+        )
+        db.commit()
+        return {
+            "ok": True,
+            "complaint_id": complaint.id,
+            "new_status": complaint.status,
+            "outcome": outcome,
+        }
+
+    if call_purpose == "department_daily_checkin":
+        is_resolved_raw = extract_field(extracted, "is_resolved", "is_fixed", "resolved", "department_status")
+        is_resolved = parse_boolean(is_resolved_raw)
+        complaint.last_dept_checkin_at = utcnow()
+
+        if is_resolved is True:
+            complaint.status = "Closed"
+            outcome = "dept_resolved_closed"
+            remark = (
+                f"Department confirmed issue resolved during daily check-in; marked Closed. "
+                f"Calling citizen to inform. {feedback}"
+            ).strip()
+            db.add(
+                StatusHistory(
+                    complaint_id=complaint.id,
+                    old_status=old_status,
+                    new_status="Closed",
+                    remarks=remark,
+                    timestamp=utcnow(),
+                )
+            )
+            db.add(
+                CallLog(
+                    execution_id=execution_id,
+                    complaint_id=complaint.id,
+                    direction="outbound",
+                    language="en",
+                    transcript=transcript,
+                    recording_url=recording_url,
+                    outcome=outcome,
+                    created_at=utcnow(),
+                )
+            )
+            await trigger_citizen_resolution_callback(
+                db,
+                complaint,
+                call_purpose="citizen_resolution_callback",
+            )
+            db.commit()
+            return {
+                "ok": True,
+                "complaint_id": complaint.id,
+                "new_status": complaint.status,
+                "outcome": outcome,
+                "citizen_callback_triggered": True,
+            }
+
+        complaint.status = "In Progress"
+        outcome = "dept_in_progress"
+        remark = f"Daily department check-in: still In Progress. {feedback}".strip()
+        db.add(
+            StatusHistory(
+                complaint_id=complaint.id,
+                old_status=old_status,
+                new_status="In Progress",
+                remarks=remark,
+                timestamp=utcnow(),
+            )
+        )
+        db.add(
+            CallLog(
+                execution_id=execution_id,
+                complaint_id=complaint.id,
+                direction="outbound",
+                language="en",
+                transcript=transcript,
+                recording_url=recording_url,
+                outcome=outcome,
+                created_at=utcnow(),
+            )
+        )
+        db.commit()
+        return {
+            "ok": True,
+            "complaint_id": complaint.id,
+            "new_status": complaint.status,
+            "outcome": outcome,
+        }
+
+    # Default: citizen resolution callback / verification
+    is_fixed_raw = extract_field(extracted, "is_fixed", "is_resolved", "resolved", "issue_fixed")
+    is_fixed = parse_boolean(is_fixed_raw)
     rating_raw = extract_field(extracted, "rating", "score", "stars")
     parsed_rating = None
     if rating_raw is not None:
@@ -362,8 +508,68 @@ async def bolna_outbound_webhook(payload: Dict[str, Any], db: Session = Depends(
 
 
 @router.post("/demo/simulate-call")
-def simulate_call(payload: SimulateCallRequest, db: Session = Depends(get_db)):
-    """Demo safety net: simulates inbound voice registration OR outbound verification reply."""
+async def simulate_call(payload: SimulateCallRequest, db: Session = Depends(get_db)):
+    """Demo safety net: simulates inbound voice registration, dept check-in, OR outbound verification reply."""
+    if payload.mode == "dept_checkin":
+        if not payload.complaint_id:
+            raise HTTPException(status_code=400, detail="complaint_id is required for dept_checkin mode")
+        complaint = (
+            db.query(Complaint)
+            .filter(func.lower(Complaint.id) == payload.complaint_id.strip().lower())
+            .first()
+        )
+        if not complaint:
+            raise HTTPException(status_code=404, detail=f"Complaint {payload.complaint_id} not found")
+
+        old_status = complaint.status
+        complaint.last_dept_checkin_at = utcnow()
+        if payload.is_fixed:
+            complaint.status = "Closed"
+            outcome = "simulated_dept_closed"
+            transcript = (
+                f"Agent: Daily check-in for {complaint.id} ({complaint.ward}). Has it been resolved?\n"
+                f"Department: Yes, the team resolved it today. {payload.feedback or ''}"
+            ).strip()
+            remark = f"[Simulated Dept Check-in] Department confirmed resolved; marked Closed. Calling citizen. {payload.feedback or ''}".strip()
+            await trigger_citizen_resolution_callback(db, complaint, call_purpose="citizen_resolution_callback")
+        else:
+            complaint.status = "In Progress"
+            outcome = "simulated_dept_in_progress"
+            transcript = (
+                f"Agent: Daily check-in for {complaint.id} ({complaint.ward}). Has it been resolved?\n"
+                f"Department: Still working on it, {payload.feedback or 'repairs in progress.'}"
+            )
+            remark = f"[Simulated Dept Check-in] Updated daily progress as In Progress. {payload.feedback or ''}".strip()
+
+        db.add(
+            StatusHistory(
+                complaint_id=complaint.id,
+                old_status=old_status,
+                new_status=complaint.status,
+                remarks=remark,
+                timestamp=utcnow(),
+            )
+        )
+        db.add(
+            CallLog(
+                execution_id=None,
+                complaint_id=complaint.id,
+                direction="outbound",
+                language="en",
+                transcript=transcript,
+                outcome=outcome,
+                created_at=utcnow(),
+            )
+        )
+        db.commit()
+        return {
+            "ok": True,
+            "mode": "dept_checkin",
+            "complaint_id": complaint.id,
+            "new_status": complaint.status,
+            "outcome": outcome,
+        }
+
     if payload.mode == "outbound_verify":
         if not payload.complaint_id:
             raise HTTPException(status_code=400, detail="complaint_id is required for outbound_verify mode")
@@ -447,6 +653,8 @@ def simulate_call(payload: SimulateCallRequest, db: Session = Depends(get_db)):
         language=payload.language or "te",
         description=description,
         ward=payload.ward or "Ward 12",
+        area=payload.area,
+        landmark=payload.landmark,
         category=payload.category,
         severity=payload.severity,
         source_remark="[Simulated Voice Call] Registered via demo simulator.",
@@ -454,6 +662,7 @@ def simulate_call(payload: SimulateCallRequest, db: Session = Depends(get_db)):
         direction="inbound",
         outcome="simulated_registered",
     )
+    dispatch_res = await dispatch_to_department(db, complaint, call_purpose="department_dispatch")
     return {
         "ok": True,
         "mode": "inbound",
@@ -463,5 +672,6 @@ def simulate_call(payload: SimulateCallRequest, db: Session = Depends(get_db)):
         "ward": complaint.ward,
         "duplicate_group_id": complaint.duplicate_group_id,
         "duplicate_count": dup_count,
+        "department_dispatched": bool(dispatch_res.get("dispatched")),
         "status": complaint.status,
     }

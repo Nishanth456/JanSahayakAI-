@@ -16,6 +16,7 @@ import {
   X,
 } from "lucide-react";
 import {
+  dispatchDepartmentCall,
   getComplaintById,
   simulateCall,
   triggerVerificationCall,
@@ -184,6 +185,49 @@ export default function ComplaintDetailDrawer({
     }
   }
 
+  async function handleDepartmentDispatch(callPurpose = "department_dispatch") {
+    setSaving(true);
+    try {
+      const res = await dispatchDepartmentCall(complaintId, callPurpose);
+      await refreshSelf();
+      onNotify?.(
+        res?.dispatched
+          ? `Department call triggered for ${complaintId}`
+          : res?.reason || "Department dispatch skipped",
+        res?.dispatched ? "success" : "warning"
+      );
+    } catch (err) {
+      onNotify?.(`Department call failed: ${err.message}`, "error");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function handleSimulateDeptCheckin(isResolved) {
+    setSaving(true);
+    try {
+      await simulateCall({
+        mode: "dept_checkin",
+        complaint_id: complaintId,
+        is_fixed: isResolved,
+        feedback: isResolved
+          ? "Field team completed repair and verified."
+          : "Crew assigned, material procurement in progress.",
+      });
+      await refreshSelf();
+      onNotify?.(
+        isResolved
+          ? `${complaintId} marked Closed & citizen callback triggered!`
+          : `${complaintId} daily progress logged as In Progress`,
+        isResolved ? "success" : "warning"
+      );
+    } catch (err) {
+      onNotify?.(`Dept check-in simulation failed: ${err.message}`, "error");
+    } finally {
+      setSaving(false);
+    }
+  }
+
   const sla = complaint ? getSlaInfo(complaint.sla_deadline, complaint.status) : null;
   const langMeta = complaint
     ? LANGUAGE_META[complaint.language] || {
@@ -276,11 +320,17 @@ export default function ComplaintDetailDrawer({
               {/* Issue Description */}
               <div className="glass-subcard rounded-2xl p-4 space-y-2 border-l-4 border-l-cyan-400">
                 <div className="text-[11px] font-bold uppercase tracking-wider text-cyan-300">
-                  Issue Description ({complaint.ward} · {complaint.category})
+                  Issue Description ({complaint.ward} · {complaint.category} · Inflow: {complaint.inflow_count || 1})
                 </div>
                 <p className="text-sm text-slate-100 leading-relaxed">
                   {complaint.description}
                 </p>
+                {(complaint.area || complaint.landmark) && (
+                  <div className="text-xs text-slate-300 pt-1">
+                    {complaint.area ? <span className="mr-3"><strong className="text-white">Area:</strong> {complaint.area}</span> : null}
+                    {complaint.landmark ? <span><strong className="text-white">Landmark:</strong> {complaint.landmark}</span> : null}
+                  </div>
+                )}
                 {complaint.resolution_feedback && (
                   <div className="mt-2 pt-2 border-t border-white/10 text-xs text-slate-300">
                     <span className="font-semibold text-white">Citizen Feedback: </span>
@@ -336,6 +386,15 @@ export default function ComplaintDetailDrawer({
                   <button
                     type="button"
                     disabled={saving}
+                    onClick={() => handleDepartmentDispatch("department_dispatch")}
+                    className="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/35 text-cyan-200 text-xs font-bold transition cursor-pointer disabled:opacity-60"
+                  >
+                    <PhoneForwarded className="w-4 h-4" />
+                    Call Dept Team
+                  </button>
+                  <button
+                    type="button"
+                    disabled={saving}
                     onClick={handleVerifyCall}
                     className="btn-luminous flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-3 rounded-full bg-gradient-to-r from-indigo-500 to-cyan-400 hover:from-indigo-400 hover:to-cyan-300 text-slate-950 text-xs font-bold transition cursor-pointer disabled:opacity-60"
                   >
@@ -350,6 +409,24 @@ export default function ComplaintDetailDrawer({
                   <span className="text-[11px] font-medium text-slate-400">
                     Demo Backup:
                   </span>
+                  <button
+                    type="button"
+                    disabled={saving}
+                    onClick={() => handleSimulateDeptCheckin(false)}
+                    className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/35 text-amber-200 text-xs font-medium transition cursor-pointer disabled:opacity-60"
+                  >
+                    <Clock className="w-3.5 h-3.5" />
+                    Dept Check-in: In Progress
+                  </button>
+                  <button
+                    type="button"
+                    disabled={saving}
+                    onClick={() => handleSimulateDeptCheckin(true)}
+                    className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-teal-500/20 hover:bg-teal-500/30 border border-teal-400/35 text-teal-200 text-xs font-medium transition cursor-pointer disabled:opacity-60"
+                  >
+                    <CheckCircle2 className="w-3.5 h-3.5" />
+                    Dept Check-in: Resolved (Close &amp; Call)
+                  </button>
                   <button
                     type="button"
                     disabled={saving}

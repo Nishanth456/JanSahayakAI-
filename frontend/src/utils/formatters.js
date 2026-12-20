@@ -8,10 +8,14 @@ export const LANGUAGE_META = {
 
 export const STATUS_STYLES = {
   Open: "bg-sky-500/15 text-sky-300 border-sky-400/30 shadow-[0_0_12px_rgba(56,189,248,0.15)]",
+  "Department Informed":
+    "bg-cyan-500/15 text-cyan-300 border-cyan-400/35 shadow-[0_0_12px_rgba(6,182,212,0.18)]",
   "In Progress":
     "bg-amber-500/15 text-amber-300 border-amber-400/30 shadow-[0_0_12px_rgba(245,158,11,0.15)]",
   "Resolved - Pending Verification":
     "bg-indigo-500/20 text-indigo-300 border-indigo-400/35 shadow-[0_0_12px_rgba(129,140,248,0.18)]",
+  Closed:
+    "bg-teal-500/15 text-teal-300 border-teal-400/35 shadow-[0_0_12px_rgba(20,184,166,0.2)]",
   Verified:
     "bg-emerald-500/15 text-emerald-300 border-emerald-400/35 shadow-[0_0_12px_rgba(16,185,129,0.2)]",
   Reopened:
@@ -70,7 +74,7 @@ export function formatTimestamp(iso) {
 }
 
 export function getSlaInfo(slaDeadline, status) {
-  if (status === "Verified") {
+  if (status === "Verified" || status === "Closed") {
     return { label: "Met", breached: false, urgent: false };
   }
   if (!slaDeadline) {

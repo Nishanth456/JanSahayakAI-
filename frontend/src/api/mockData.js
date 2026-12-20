@@ -13,8 +13,10 @@ export const CATEGORIES = ["Water Supply", "Sanitation", "Roads", "Streetlights"
 export const SEVERITIES = ["Low", "Medium", "High", "Critical"];
 export const STATUSES = [
   "Open",
+  "Department Informed",
   "In Progress",
   "Resolved - Pending Verification",
+  "Closed",
   "Verified",
   "Reopened",
   "Escalated",

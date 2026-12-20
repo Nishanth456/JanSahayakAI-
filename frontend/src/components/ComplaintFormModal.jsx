@@ -15,6 +15,8 @@ export default function ComplaintFormModal({
   const [phone, setPhone] = useState("");
   const [language, setLanguage] = useState(initialLanguage);
   const [ward, setWard] = useState("Ward 12");
+  const [area, setArea] = useState("");
+  const [landmark, setLandmark] = useState("");
   const [description, setDescription] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [result, setResult] = useState(null);
@@ -32,6 +34,8 @@ export default function ComplaintFormModal({
         phone: phone.trim(),
         language,
         ward,
+        area: area.trim() || undefined,
+        landmark: landmark.trim() || undefined,
         description: description.trim(),
       });
       setResult(created);
@@ -46,6 +50,8 @@ export default function ComplaintFormModal({
   function handleResetAndClose() {
     setResult(null);
     setError("");
+    setArea("");
+    setLandmark("");
     setDescription("");
     onClose();
   }
@@ -190,6 +196,33 @@ export default function ComplaintFormModal({
                       </option>
                     ))}
                   </select>
+                </div>
+              </div>
+
+              <div className="grid sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-medium text-slate-300 mb-1">
+                    Area / Street / Colony
+                  </label>
+                  <input
+                    type="text"
+                    value={area}
+                    onChange={(e) => setArea(e.target.value)}
+                    placeholder="e.g. Gandhi Nagar Main Road"
+                    className="w-full px-4 py-2 rounded-full bg-black/35 border border-white/15 text-white placeholder-slate-400 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-400/70"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-slate-300 mb-1">
+                    Nearby Landmark
+                  </label>
+                  <input
+                    type="text"
+                    value={landmark}
+                    onChange={(e) => setLandmark(e.target.value)}
+                    placeholder="e.g. Opposite Govt School"
+                    className="w-full px-4 py-2 rounded-full bg-black/35 border border-white/15 text-white placeholder-slate-400 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-400/70"
+                  />
                 </div>
               </div>
 

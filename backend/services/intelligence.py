@@ -68,7 +68,7 @@ def normalize_language(lang: Optional[str]) -> str:
     if not lang:
         return "en"
     code = lang.strip().lower().split("-")[0]
-    return code if code in ("en", "hi", "te", "ta") else "en"
+    return code if code in ("en", "hi", "te", "ta", "kn") else "en"
 
 
 def normalize_ward(ward: Optional[str]) -> str:
@@ -194,6 +194,8 @@ def create_complaint_record(
     language: str,
     description: str,
     ward: str,
+    area: Optional[str] = None,
+    landmark: Optional[str] = None,
     category: Optional[str] = None,
     severity: Optional[str] = None,
     source_remark: str = "Complaint registered via JanSahayak AI.",
@@ -206,10 +208,13 @@ def create_complaint_record(
     now = utcnow()
     norm_lang = normalize_language(language)
     norm_ward = normalize_ward(ward)
+    clean_area = area.strip() if area and area.strip() else None
+    clean_landmark = landmark.strip() if landmark and landmark.strip() else None
     resolved_category = classify_category(description, category)
     resolved_severity = score_severity(description, severity)
     department = find_department(db, resolved_category, norm_ward)
     duplicate_group_id, duplicate_count = find_duplicate_group(db, resolved_category, norm_ward)
+    inflow_count = duplicate_count + 1
     complaint_id = generate_complaint_id(db)
 
     complaint = Complaint(
@@ -220,16 +225,26 @@ def create_complaint_record(
         category=resolved_category,
         description=description.strip(),
         ward=norm_ward,
+        area=clean_area,
+        landmark=clean_landmark,
         severity=resolved_severity,
         status="Open",
         department_id=department.id if department else None,
         duplicate_group_id=duplicate_group_id,
+        inflow_count=inflow_count,
         sla_deadline=compute_sla_deadline(resolved_severity, now),
         escalation_level=0,
         citizen_verified=False,
         created_at=now,
     )
     db.add(complaint)
+
+    # Keep inflow_count synchronized across open complaints in the same duplicate cluster
+    if duplicate_group_id:
+        db.query(Complaint).filter(
+            Complaint.duplicate_group_id == duplicate_group_id,
+            Complaint.status.notin_(CLOSED_STATUSES),
+        ).update({"inflow_count": inflow_count}, synchronize_session=False)
 
     dup_note = (
         f" Linked to duplicate incident {duplicate_group_id} ({duplicate_count} existing report(s))."

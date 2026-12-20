@@ -41,9 +41,11 @@ class CallLogOut(BaseModel):
 class ComplaintCreate(BaseModel):
     citizen_name: str = Field(default="Anonymous Citizen")
     phone: str = Field(..., examples=["+919876543210"])
-    language: str = Field(default="en", description="Plain ISO code: en, hi, te, ta")
+    language: str = Field(default="en", description="Plain ISO code: en, hi, te, ta, kn")
     description: str
     ward: str = Field(..., examples=["Ward 12"])
+    area: Optional[str] = None
+    landmark: Optional[str] = None
     category: Optional[str] = None
     severity: Optional[str] = None
 
@@ -95,6 +97,8 @@ class ToolRegisterComplaintRequest(BaseModel):
     language: str = Field(default="en")
     description: str
     ward: str = Field(default="Ward 12")
+    area: Optional[str] = None
+    landmark: Optional[str] = None
     category: Optional[str] = None
     severity: Optional[str] = None
 
@@ -107,6 +111,8 @@ class SimulateCallRequest(BaseModel):
     language: Optional[str] = "te"
     description: Optional[str] = "Drinking water pipe leaking near Ward 12 Main Road for 2 days. Road is flooded."
     ward: Optional[str] = "Ward 12"
+    area: Optional[str] = None
+    landmark: Optional[str] = None
     category: Optional[str] = None
     severity: Optional[str] = None
     transcript: Optional[str] = None
@@ -127,11 +133,15 @@ class ComplaintOut(BaseModel):
     category: str
     description: str
     ward: str
+    area: Optional[str] = None
+    landmark: Optional[str] = None
     severity: str
     status: str
     department_id: Optional[int] = None
     department: Optional[DepartmentOut] = None
     duplicate_group_id: Optional[str] = None
+    inflow_count: int = 1
+    last_dept_checkin_at: Optional[datetime] = None
     sla_deadline: Optional[datetime] = None
     escalation_level: int
     citizen_verified: bool

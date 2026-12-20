@@ -482,3 +482,21 @@ export async function requestAgentCall({
     body: JSON.stringify({ phone, citizen_name, language }),
   });
 }
+
+export async function dispatchDepartmentCall(id, callPurpose = "department_dispatch") {
+  if (USE_MOCK) {
+    return { dispatched: true, complaint_id: id, status: "Department Informed" };
+  }
+  return request(`/complaints/${id}/dispatch-department?call_purpose=${encodeURIComponent(callPurpose)}`, {
+    method: "POST",
+  });
+}
+
+export async function runDailyCheckins(force = false) {
+  if (USE_MOCK) {
+    return { ok: true, checked_count: 0 };
+  }
+  return request(`/complaints/run-daily-checkins?force=${force ? "true" : "false"}`, {
+    method: "POST",
+  });
+}

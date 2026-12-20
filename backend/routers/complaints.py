@@ -18,7 +18,12 @@ from schemas import (
     PublicConfigOut,
     VerifyCallRequest,
 )
-from services.bolna import get_bolna_config, trigger_outbound_call
+from services.bolna import get_bolna_config
+from services.dispatch import (
+    dispatch_to_department,
+    run_daily_department_checkins,
+    trigger_citizen_resolution_callback,
+)
 from services.intelligence import (
     build_analytics_summary,
     create_complaint_record,
@@ -37,7 +42,7 @@ def get_public_config():
         bolna_inbound_phone=inbound_phone,
         web_call_enabled=bool(cfg["api_key"] and cfg["inbound_agent_id"]),
         outbound_call_enabled=bool(cfg["api_key"] and cfg["outbound_agent_id"]),
-        supported_languages=["en", "hi", "te", "ta"],
+        supported_languages=["en", "hi", "te", "ta", "kn"],
     )
 
 
@@ -126,7 +131,7 @@ def get_complaint(complaint_id: str, db: Session = Depends(get_db)):
 
 
 @router.post("/complaints", response_model=ComplaintDetailOut, status_code=201)
-def create_complaint(payload: ComplaintCreate, db: Session = Depends(get_db)):
+async def create_complaint(payload: ComplaintCreate, db: Session = Depends(get_db)):
     complaint, _dup_count = create_complaint_record(
         db,
         citizen_name=payload.citizen_name,
@@ -134,10 +139,13 @@ def create_complaint(payload: ComplaintCreate, db: Session = Depends(get_db)):
         language=payload.language,
         description=payload.description,
         ward=payload.ward,
+        area=payload.area,
+        landmark=payload.landmark,
         category=payload.category,
         severity=payload.severity,
-        source_remark="Complaint registered via website.",
+        source_remark="Registered via website.",
     )
+    await dispatch_to_department(db, complaint, call_purpose="department_dispatch")
     return (
         db.query(Complaint)
         .options(
@@ -154,42 +162,15 @@ async def _initiate_resolution_callback(
     db: Session,
     complaint: Complaint,
     *,
-    call_purpose: str = "resolution_and_feedback",
+    call_purpose: str = "citizen_resolution_callback",
     phone_override: Optional[str] = None,
 ) -> Dict[str, Any]:
-    target_phone = (phone_override or complaint.phone).strip()
-    user_data = {
-        "complaint_id": complaint.id,
-        "citizen_name": complaint.citizen_name,
-        "issue": complaint.description,
-        "ward": complaint.ward,
-        "category": complaint.category,
-        "language": complaint.language,
-        "call_purpose": call_purpose,
-    }
-    result = await trigger_outbound_call(
-        recipient_phone_number=target_phone,
-        user_data=user_data,
+    return await trigger_citizen_resolution_callback(
+        db,
+        complaint,
+        call_purpose=call_purpose,
+        phone_override=phone_override,
     )
-
-    execution_id = None
-    if result.get("ok") and isinstance(result.get("data"), dict):
-        execution_id = result["data"].get("execution_id") or result["data"].get("id")
-    if execution_id and db.query(CallLog).filter(CallLog.execution_id == execution_id).first():
-        execution_id = None
-
-    db.add(
-        CallLog(
-            execution_id=execution_id,
-            complaint_id=complaint.id,
-            direction="outbound",
-            language=complaint.language,
-            transcript=None,
-            outcome="call_initiated" if result.get("ok") else "call_failed_or_simulated",
-            created_at=utcnow(),
-        )
-    )
-    return result
 
 
 @router.patch("/complaints/{complaint_id}/status", response_model=ComplaintDetailOut)
@@ -354,6 +335,28 @@ async def trigger_verify_call(
         "target_phone": target_phone,
         "bolna": result,
     }
+
+
+@router.post("/complaints/{complaint_id}/dispatch-department")
+async def trigger_department_dispatch(
+    complaint_id: str,
+    call_purpose: str = Query(default="department_dispatch"),
+    db: Session = Depends(get_db),
+):
+    """Manually trigger an outbound call to the assigned department team."""
+    complaint = db.query(Complaint).filter(func.lower(Complaint.id) == complaint_id.strip().lower()).first()
+    if not complaint:
+        raise HTTPException(status_code=404, detail=f"Complaint {complaint_id} not found")
+    return await dispatch_to_department(db, complaint, call_purpose=call_purpose, force=True)
+
+
+@router.post("/complaints/run-daily-checkins")
+async def trigger_daily_checkins(
+    force: bool = Query(default=False),
+    db: Session = Depends(get_db),
+):
+    """Runs daily department follow-up calls for active complaints."""
+    return await run_daily_department_checkins(db, force=force)
 
 
 @router.get("/analytics/summary", response_model=AnalyticsSummaryOut)
