@@ -13,7 +13,7 @@ import {
   Star,
   TrendingUp,
 } from "lucide-react";
-import { CATEGORIES, STATUSES, WARDS } from "../api/mockData";
+import { BANGALORE_AREAS, CATEGORIES, STATUSES } from "../api/mockData";
 import {
   CATEGORY_BADGE_STYLES,
   CATEGORY_COLORS,
@@ -43,14 +43,26 @@ export default function AdminDashboard({
   const [wardFilter, setWardFilter] = useState("");
   const [search, setSearch] = useState("");
 
+  const areaOptions = useMemo(() => {
+    return Array.from(
+      new Set([
+        ...BANGALORE_AREAS,
+        ...complaints.map((c) => (c.area || c.ward || "").trim()).filter(Boolean),
+      ])
+    ).sort((a, b) => a.localeCompare(b));
+  }, [complaints]);
+
   const filtered = useMemo(() => {
     return complaints.filter((c) => {
       if (statusFilter && c.status !== statusFilter) return false;
       if (categoryFilter && c.category !== categoryFilter) return false;
-      if (wardFilter && c.ward !== wardFilter) return false;
+      if (wardFilter) {
+        const cArea = (c.area || c.ward || "").trim().toLowerCase();
+        if (cArea !== wardFilter.trim().toLowerCase()) return false;
+      }
       if (search.trim()) {
         const q = search.toLowerCase();
-        const hay = `${c.id} ${c.citizen_name} ${c.phone} ${c.description} ${c.ward} ${c.category} ${c.duplicate_group_id || ""}`.toLowerCase();
+        const hay = `${c.id} ${c.citizen_name} ${c.phone} ${c.description} ${c.ward} ${c.area || ""} ${c.landmark || ""} ${c.category} ${c.duplicate_group_id || ""}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
@@ -262,7 +274,7 @@ export default function AdminDashboard({
             }`}
           >
             <Map className="w-3.5 h-3.5" />
-            Ward Clusters
+            Bengaluru Area Clusters
           </button>
         </div>
 
@@ -293,7 +305,7 @@ export default function AdminDashboard({
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search ID, citizen, ward..."
+                placeholder="Search ID, citizen, area, landmark..."
                 className="w-full pl-10 pr-4 py-2 rounded-full bg-black/35 border border-white/15 text-white placeholder-slate-400 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-400/70"
               />
             </div>
@@ -329,10 +341,10 @@ export default function AdminDashboard({
               onChange={(e) => setWardFilter(e.target.value)}
               className="px-4 py-2 rounded-full bg-black/35 border border-white/15 text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-400/70"
             >
-              <option value="">All Wards</option>
-              {WARDS.map((w) => (
-                <option key={w} value={w}>
-                  {w}
+              <option value="">All Bengaluru Areas</option>
+              {areaOptions.map((a) => (
+                <option key={a} value={a}>
+                  {a}
                 </option>
               ))}
             </select>
@@ -345,7 +357,7 @@ export default function AdminDashboard({
                 <tr>
                   <th className="py-3.5 px-4">ID / Lang</th>
                   <th className="py-3.5 px-4">Issue &amp; Citizen</th>
-                  <th className="py-3.5 px-4">Ward / Category</th>
+                  <th className="py-3.5 px-4">Area / Category</th>
                   <th className="py-3.5 px-4">Severity</th>
                   <th className="py-3.5 px-4">Status</th>
                   <th className="py-3.5 px-4">Rating</th>
@@ -405,7 +417,12 @@ export default function AdminDashboard({
                           </div>
                         </td>
                         <td className="py-4 px-4 whitespace-nowrap align-top">
-                          <div className="font-semibold text-slate-100">{c.ward}</div>
+                          <div className="font-semibold text-slate-100">{c.area || c.ward}</div>
+                          {c.landmark ? (
+                            <div className="text-[11px] text-slate-400 truncate max-w-[160px]">
+                              Near {c.landmark}
+                            </div>
+                          ) : null}
                           <span
                             className={`inline-block mt-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium border ${
                               CATEGORY_BADGE_STYLES[c.category] ||

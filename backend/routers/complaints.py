@@ -190,6 +190,9 @@ async def update_complaint_status(
     if requested_status.lower() in ("resolved", "resolved - pending verification"):
         complaint.status = "Resolved - Pending Verification"
         should_auto_call = payload.auto_call_on_resolve
+    elif requested_status.lower() == "completed":
+        complaint.status = "Completed"
+        should_auto_call = False
     else:
         complaint.status = requested_status
 

@@ -228,6 +228,23 @@ export default function ComplaintDetailDrawer({
     }
   }
 
+  async function handleMarkCompleted() {
+    setSaving(true);
+    try {
+      await updateComplaintStatus(complaintId, {
+        status: "Completed",
+        auto_call_on_resolve: false,
+        remarks: "Manually marked Completed by admin.",
+      });
+      await refreshSelf();
+      onNotify?.(`${complaintId} marked Completed`, "success");
+    } catch (err) {
+      onNotify?.(`Failed to mark completed: ${err.message}`, "error");
+    } finally {
+      setSaving(false);
+    }
+  }
+
   const sla = complaint ? getSlaInfo(complaint.sla_deadline, complaint.status) : null;
   const langMeta = complaint
     ? LANGUAGE_META[complaint.language] || {
@@ -391,6 +408,15 @@ export default function ComplaintDetailDrawer({
                   >
                     <PhoneForwarded className="w-4 h-4" />
                     Call Dept Team
+                  </button>
+                  <button
+                    type="button"
+                    disabled={saving}
+                    onClick={handleMarkCompleted}
+                    className="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-200 text-xs font-bold transition cursor-pointer disabled:opacity-60"
+                  >
+                    <CheckCircle2 className="w-4 h-4" />
+                    Mark Completed
                   </button>
                   <button
                     type="button"

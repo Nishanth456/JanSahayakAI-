@@ -244,7 +244,7 @@ async def bolna_inbound_webhook(payload: Dict[str, Any], db: Session = Depends(g
         "Call Summary",
         default=transcript[:300] if transcript else "Civic grievance reported via voice call.",
     )
-    ward = extract_field(extracted, "ward", "location", default="Ward 12")
+    ward = extract_field(extracted, "ward", "area", "location", default="Koramangala")
     area = extract_field(extracted, "area", "street", "colony")
     landmark = extract_field(extracted, "landmark", "nearby_landmark")
     citizen_name = extract_field(extracted, "citizen_name", "name", default="Voice Caller")

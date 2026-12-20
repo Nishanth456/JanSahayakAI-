@@ -43,7 +43,7 @@ class ComplaintCreate(BaseModel):
     phone: str = Field(..., examples=["+919876543210"])
     language: str = Field(default="en", description="Plain ISO code: en, hi, te, ta, kn")
     description: str
-    ward: str = Field(..., examples=["Ward 12"])
+    ward: str = Field(..., examples=["Koramangala"])
     area: Optional[str] = None
     landmark: Optional[str] = None
     category: Optional[str] = None
@@ -96,7 +96,7 @@ class ToolRegisterComplaintRequest(BaseModel):
     phone: str = Field(default="+910000000000")
     language: str = Field(default="en")
     description: str
-    ward: str = Field(default="Ward 12")
+    ward: str = Field(default="Koramangala")
     area: Optional[str] = None
     landmark: Optional[str] = None
     category: Optional[str] = None
@@ -109,8 +109,8 @@ class SimulateCallRequest(BaseModel):
     citizen_name: Optional[str] = "Ramesh Kumar"
     phone: Optional[str] = "+919876543210"
     language: Optional[str] = "te"
-    description: Optional[str] = "Drinking water pipe leaking near Ward 12 Main Road for 2 days. Road is flooded."
-    ward: Optional[str] = "Ward 12"
+    description: Optional[str] = "Drinking water pipe leaking near Koramangala 4th Block for 2 days. Road is flooded."
+    ward: Optional[str] = "Koramangala"
     area: Optional[str] = None
     landmark: Optional[str] = None
     category: Optional[str] = None

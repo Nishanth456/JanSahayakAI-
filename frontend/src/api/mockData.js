@@ -8,7 +8,21 @@ export const DEPARTMENTS = [
   { id: 4, name: "Streetlights", ward: "Ward 3", contact_number: "+919000001004" },
 ];
 
-export const WARDS = ["Ward 3", "Ward 5", "Ward 8", "Ward 12"];
+export const BANGALORE_AREAS = [
+  "Koramangala",
+  "Indiranagar",
+  "Whitefield",
+  "Jayanagar",
+  "HSR Layout",
+  "Malleshwaram",
+  "Electronic City",
+  "Marathahalli",
+  "JP Nagar",
+  "BTM Layout",
+  "Yelahanka",
+  "Hebbal",
+];
+export const WARDS = BANGALORE_AREAS;
 export const CATEGORIES = ["Water Supply", "Sanitation", "Roads", "Streetlights"];
 export const SEVERITIES = ["Low", "Medium", "High", "Critical"];
 export const STATUSES = [
@@ -16,6 +30,7 @@ export const STATUSES = [
   "Department Informed",
   "In Progress",
   "Resolved - Pending Verification",
+  "Completed",
   "Closed",
   "Verified",
   "Reopened",

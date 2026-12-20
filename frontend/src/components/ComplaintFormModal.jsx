@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { CheckCircle2, FileText, Layers, Loader2, X } from "lucide-react";
 import { createComplaint } from "../api/client";
-import { WARDS } from "../api/mockData";
+import { BANGALORE_AREAS } from "../api/mockData";
 import { LANGUAGE_META } from "../utils/formatters";
 
 export default function ComplaintFormModal({
@@ -14,7 +14,7 @@ export default function ComplaintFormModal({
   const [citizenName, setCitizenName] = useState("");
   const [phone, setPhone] = useState("");
   const [language, setLanguage] = useState(initialLanguage);
-  const [ward, setWard] = useState("Ward 12");
+  const [ward, setWard] = useState("Koramangala");
   const [area, setArea] = useState("");
   const [landmark, setLandmark] = useState("");
   const [description, setDescription] = useState("");
@@ -34,7 +34,7 @@ export default function ComplaintFormModal({
         phone: phone.trim(),
         language,
         ward,
-        area: area.trim() || undefined,
+        area: area.trim() || ward,
         landmark: landmark.trim() || undefined,
         description: description.trim(),
       });
@@ -183,16 +183,16 @@ export default function ComplaintFormModal({
                 </div>
                 <div>
                   <label className="block text-xs font-medium text-slate-300 mb-1">
-                    Ward
+                    Bengaluru Area
                   </label>
                   <select
                     value={ward}
                     onChange={(e) => setWard(e.target.value)}
                     className="w-full px-4 py-2 rounded-full bg-black/35 border border-white/15 text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-400/70"
                   >
-                    {WARDS.map((w) => (
-                      <option key={w} value={w}>
-                        {w}
+                    {BANGALORE_AREAS.map((a) => (
+                      <option key={a} value={a}>
+                        {a}
                       </option>
                     ))}
                   </select>

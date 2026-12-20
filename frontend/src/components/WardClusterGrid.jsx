@@ -1,25 +1,36 @@
 import { AlertTriangle, CheckCircle2, Layers, MapPin } from "lucide-react";
-import { WARDS } from "../api/mockData";
+import { BANGALORE_AREAS } from "../api/mockData";
 import { getSlaInfo } from "../utils/formatters";
 import TiltCard from "./TiltCard";
 
+const CLOSED_STATUSES = new Set(["Verified", "Closed", "Completed"]);
+
+function getAreaCode(area) {
+  const words = area.trim().split(/\s+/);
+  if (words.length >= 2) {
+    return (words[0][0] + words[1][0] + (words[1][1] || "")).toUpperCase();
+  }
+  return area.replace(/[^a-zA-Z0-9]/g, "").slice(0, 3).toUpperCase() || "BLR";
+}
+
 export default function WardClusterGrid({ complaints, onSelectWard }) {
-  const wards = Array.from(
-    new Set([...WARDS, ...complaints.map((c) => c.ward)])
-  ).sort((a, b) => {
-    const na = parseInt(a.replace(/\D/g, ""), 10) || 0;
-    const nb = parseInt(b.replace(/\D/g, ""), 10) || 0;
-    return na - nb;
-  });
+  const areas = Array.from(
+    new Set([
+      ...BANGALORE_AREAS,
+      ...complaints.map((c) => (c.area || c.ward || "").trim()).filter(Boolean),
+    ])
+  ).sort((a, b) => a.localeCompare(b));
 
   return (
     <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
-      {wards.map((ward) => {
-        const items = complaints.filter((c) => c.ward === ward);
-        const openCount = items.filter((c) => c.status !== "Verified").length;
+      {areas.map((area) => {
+        const items = complaints.filter(
+          (c) => (c.area || c.ward || "").trim().toLowerCase() === area.toLowerCase()
+        );
+        const openCount = items.filter((c) => !CLOSED_STATUSES.has(c.status)).length;
         const criticalOrHigh = items.filter(
           (c) =>
-            c.status !== "Verified" &&
+            !CLOSED_STATUSES.has(c.status) &&
             (c.severity === "Critical" || c.severity === "High")
         ).length;
         const breachedCount = items.filter(
@@ -44,7 +55,7 @@ export default function WardClusterGrid({ complaints, onSelectWard }) {
             ? "medium"
             : "low";
 
-        const wardNum = ward.replace(/\D/g, "") || "W";
+        const areaCode = getAreaCode(area);
 
         const cardTheme =
           riskLevel === "high"
@@ -70,24 +81,24 @@ export default function WardClusterGrid({ complaints, onSelectWard }) {
         return (
           <TiltCard
             as="button"
-            key={ward}
-            onClick={() => onSelectWard(ward)}
+            key={area}
+            onClick={() => onSelectWard(area)}
             className={`hud-tile text-left rounded-3xl border p-5 cursor-pointer space-y-4 relative overflow-hidden ${cardTheme}`}
           >
             <div className="flex items-start justify-between gap-2">
               <div className="flex items-center gap-3">
                 <div
-                  className={`w-11 h-11 rounded-2xl bg-gradient-to-br border flex items-center justify-center font-mono font-bold text-sm shadow-inner ${emblemTheme}`}
+                  className={`w-11 h-11 rounded-2xl bg-gradient-to-br border flex items-center justify-center font-mono font-bold text-xs shadow-inner ${emblemTheme}`}
                 >
-                  W{wardNum}
+                  {areaCode}
                 </div>
                 <div>
                   <h3 className="font-display font-bold text-white flex items-center gap-1.5">
-                    {ward}
-                    <MapPin className="w-3.5 h-3.5 text-cyan-300" />
+                    {area}
+                    <MapPin className="w-3.5 h-3.5 text-cyan-300 shrink-0" />
                   </h3>
                   <p className="text-xs text-slate-400">
-                    {items.length} total ticket{items.length !== 1 ? "s" : ""}
+                    {items.length} total ticket{items.length !== 1 ? "s" : ""} · Bengaluru
                   </p>
                 </div>
               </div>

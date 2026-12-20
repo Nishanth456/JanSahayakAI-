@@ -10,7 +10,7 @@ from models import CallLog, Complaint, Department, StatusHistory
 
 VALID_CATEGORIES = ("Water Supply", "Sanitation", "Roads", "Streetlights")
 VALID_SEVERITIES = ("Low", "Medium", "High", "Critical")
-CLOSED_STATUSES = ("Verified", "Closed")
+CLOSED_STATUSES = ("Verified", "Closed", "Completed")
 
 CATEGORY_KEYWORDS: Dict[str, List[str]] = {
     "Water Supply": [
@@ -73,11 +73,12 @@ def normalize_language(lang: Optional[str]) -> str:
 
 def normalize_ward(ward: Optional[str]) -> str:
     if not ward or not ward.strip():
-        return "Ward 1"
+        return "Koramangala"
     cleaned = ward.strip()
-    match = re.search(r"\d+", cleaned)
-    if match:
-        return f"Ward {int(match.group(0))}"
+    if re.fullmatch(r"(?:ward\s*)?\d+", cleaned, flags=re.IGNORECASE):
+        match = re.search(r"\d+", cleaned)
+        if match:
+            return f"Ward {int(match.group(0))}"
     return cleaned
 
 
@@ -295,10 +296,10 @@ def build_analytics_summary(db: Session) -> dict:
     now = utcnow()
 
     total = len(complaints)
-    resolved = sum(1 for c in complaints if c.status in ("Verified", "Closed"))
+    resolved = sum(1 for c in complaints if c.status in CLOSED_STATUSES)
     pending = total - resolved
     high_priority = sum(
-        1 for c in complaints if c.severity in ("High", "Critical") and c.status not in ("Verified", "Closed")
+        1 for c in complaints if c.severity in ("High", "Critical") and c.status not in CLOSED_STATUSES
     )
 
     by_category = dict(Counter(c.category for c in complaints))

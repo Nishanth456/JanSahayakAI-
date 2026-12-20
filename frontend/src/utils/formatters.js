@@ -14,6 +14,8 @@ export const STATUS_STYLES = {
     "bg-amber-500/15 text-amber-300 border-amber-400/30 shadow-[0_0_12px_rgba(245,158,11,0.15)]",
   "Resolved - Pending Verification":
     "bg-indigo-500/20 text-indigo-300 border-indigo-400/35 shadow-[0_0_12px_rgba(129,140,248,0.18)]",
+  Completed:
+    "bg-emerald-500/20 text-emerald-200 border-emerald-400/40 shadow-[0_0_12px_rgba(16,185,129,0.22)]",
   Closed:
     "bg-teal-500/15 text-teal-300 border-teal-400/35 shadow-[0_0_12px_rgba(20,184,166,0.2)]",
   Verified:
@@ -74,7 +76,7 @@ export function formatTimestamp(iso) {
 }
 
 export function getSlaInfo(slaDeadline, status) {
-  if (status === "Verified" || status === "Closed") {
+  if (status === "Verified" || status === "Closed" || status === "Completed") {
     return { label: "Met", breached: false, urgent: false };
   }
   if (!slaDeadline) {
