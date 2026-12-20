@@ -107,6 +107,7 @@ export default function App() {
               onToggleAutoRefresh={() => setAutoRefresh((prev) => !prev)}
               onManualRefresh={() => fetchAll()}
               onSelectComplaint={(id) => setSelectedComplaintId(id)}
+              onNotify={notify}
             />
           ) : (
             <CitizenPortal

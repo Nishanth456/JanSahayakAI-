@@ -1,19 +1,22 @@
 import { useMemo, useState } from "react";
 import {
   AlertTriangle,
+  Check,
   CheckCircle2,
   Clock,
   FileText,
   Filter,
   Layers,
   Map,
+  Play,
   RefreshCw,
   Search,
   Sparkles,
   Star,
   TrendingUp,
 } from "lucide-react";
-import { BANGALORE_AREAS, CATEGORIES, STATUSES } from "../api/mockData";
+import { updateComplaintStatus } from "../api/client";
+import { BANGALORE_AREAS, CATEGORIES, SEVERITIES, STATUSES } from "../api/mockData";
 import {
   CATEGORY_BADGE_STYLES,
   CATEGORY_COLORS,
@@ -36,12 +39,29 @@ export default function AdminDashboard({
   onToggleAutoRefresh,
   onManualRefresh,
   onSelectComplaint,
+  onNotify,
 }) {
   const [subTab, setSubTab] = useState("table"); // table | wards
+  const [quickFilter, setQuickFilter] = useState("all"); // all | Critical | High | Medium | Low | resolved
   const [statusFilter, setStatusFilter] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("");
   const [wardFilter, setWardFilter] = useState("");
   const [search, setSearch] = useState("");
+  const [busyId, setBusyId] = useState(null);
+
+  const CLOSED_SET = useMemo(() => new Set(["Completed", "Closed", "Verified"]), []);
+
+  const quickCounts = useMemo(() => {
+    const counts = { all: complaints.length, Critical: 0, High: 0, Medium: 0, Low: 0, resolved: 0 };
+    for (const c of complaints) {
+      if (CLOSED_SET.has(c.status)) {
+        counts.resolved += 1;
+      } else if (counts[c.severity] !== undefined) {
+        counts[c.severity] += 1;
+      }
+    }
+    return counts;
+  }, [complaints, CLOSED_SET]);
 
   const areaOptions = useMemo(() => {
     return Array.from(
@@ -54,6 +74,11 @@ export default function AdminDashboard({
 
   const filtered = useMemo(() => {
     return complaints.filter((c) => {
+      if (quickFilter === "resolved") {
+        if (!CLOSED_SET.has(c.status)) return false;
+      } else if (quickFilter !== "all") {
+        if (CLOSED_SET.has(c.status) || c.severity !== quickFilter) return false;
+      }
       if (statusFilter && c.status !== statusFilter) return false;
       if (categoryFilter && c.category !== categoryFilter) return false;
       if (wardFilter) {
@@ -67,14 +92,52 @@ export default function AdminDashboard({
       }
       return true;
     });
-  }, [complaints, statusFilter, categoryFilter, wardFilter, search]);
+  }, [complaints, quickFilter, CLOSED_SET, statusFilter, categoryFilter, wardFilter, search]);
 
   const resolvedPct =
     summary && summary.total > 0
       ? Math.round((summary.resolved / summary.total) * 100)
       : 0;
 
-  const hasFilters = Boolean(statusFilter || categoryFilter || wardFilter || search);
+  const hasFilters = Boolean(quickFilter !== "all" || statusFilter || categoryFilter || wardFilter || search);
+
+  async function handleQuickStatus(e, complaint, newStatus) {
+    e.stopPropagation();
+    setBusyId(complaint.id);
+    try {
+      await updateComplaintStatus(complaint.id, {
+        status: newStatus,
+        auto_call_on_resolve: false,
+        remarks: `Status manually updated to ${newStatus} from Admin Queue.`,
+      });
+      await onManualRefresh?.();
+      onNotify?.(`${complaint.id} marked ${newStatus}`, "success");
+    } catch (err) {
+      onNotify?.(`Failed to update ${complaint.id}: ${err.message}`, "error");
+    } finally {
+      setBusyId(null);
+    }
+  }
+
+  async function handleQuickSeverity(e, complaint, newSeverity) {
+    e.stopPropagation();
+    if (!newSeverity || newSeverity === complaint.severity) return;
+    setBusyId(complaint.id);
+    try {
+      await updateComplaintStatus(complaint.id, {
+        status: complaint.status,
+        severity: newSeverity,
+        auto_call_on_resolve: false,
+        remarks: `Priority manually changed to ${newSeverity} from Admin Queue.`,
+      });
+      await onManualRefresh?.();
+      onNotify?.(`${complaint.id} priority set to ${newSeverity}`, "success");
+    } catch (err) {
+      onNotify?.(`Failed to update priority: ${err.message}`, "error");
+    } finally {
+      setBusyId(null);
+    }
+  }
 
   function handleWardSelect(ward) {
     setWardFilter(ward);
@@ -281,6 +344,7 @@ export default function AdminDashboard({
         {hasFilters && subTab === "table" && (
           <button
             onClick={() => {
+              setQuickFilter("all");
               setStatusFilter("");
               setCategoryFilter("");
               setWardFilter("");
@@ -297,6 +361,41 @@ export default function AdminDashboard({
         <WardClusterGrid complaints={complaints} onSelectWard={handleWardSelect} />
       ) : (
         <section className="hud-tile rounded-3xl overflow-hidden">
+          {/* Quick Priority / Resolved Pills */}
+          <div className="px-4 pt-4 pb-2 flex flex-wrap items-center gap-2 bg-white/[0.02]">
+            {[
+              { key: "all", label: "All", count: quickCounts.all },
+              { key: "Critical", label: "Critical", count: quickCounts.Critical },
+              { key: "High", label: "High", count: quickCounts.High },
+              { key: "Medium", label: "Medium", count: quickCounts.Medium },
+              { key: "Low", label: "Low", count: quickCounts.Low },
+              { key: "resolved", label: "Completed / Resolved", count: quickCounts.resolved },
+            ].map((pill) => {
+              const active = quickFilter === pill.key;
+              return (
+                <button
+                  key={pill.key}
+                  type="button"
+                  onClick={() => setQuickFilter(pill.key)}
+                  className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold border transition cursor-pointer ${
+                    active
+                      ? "bg-white text-slate-950 border-white shadow-[0_0_14px_rgba(255,255,255,0.25)]"
+                      : "bg-black/35 text-slate-300 border-white/15 hover:bg-white/10"
+                  }`}
+                >
+                  <span>{pill.label}</span>
+                  <span
+                    className={`px-1.5 py-0.2 rounded-full text-[10px] font-mono ${
+                      active ? "bg-slate-900/15 text-slate-900" : "bg-white/10 text-slate-300"
+                    }`}
+                  >
+                    {pill.count}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
           {/* Pill Filters */}
           <div className="p-4 border-b border-white/10 grid sm:grid-cols-2 lg:grid-cols-4 gap-3 bg-white/[0.02]">
             <div className="relative">
@@ -355,19 +454,18 @@ export default function AdminDashboard({
             <table className="w-full text-sm text-left">
               <thead className="bg-black/30 text-slate-400 text-[11px] font-bold uppercase tracking-wider border-b border-white/10">
                 <tr>
-                  <th className="py-3.5 px-4">ID / Lang</th>
+                  <th className="py-3.5 px-4">Priority</th>
+                  <th className="py-3.5 px-4">Complaint</th>
                   <th className="py-3.5 px-4">Issue &amp; Citizen</th>
-                  <th className="py-3.5 px-4">Area / Category</th>
-                  <th className="py-3.5 px-4">Severity</th>
+                  <th className="py-3.5 px-4">Location</th>
                   <th className="py-3.5 px-4">Status</th>
-                  <th className="py-3.5 px-4">Rating</th>
-                  <th className="py-3.5 px-4">SLA</th>
+                  <th className="py-3.5 px-4 text-right">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-white/5">
                 {filtered.length === 0 ? (
                   <tr>
-                    <td colSpan={7} className="py-12 text-center text-slate-400">
+                    <td colSpan={6} className="py-12 text-center text-slate-400">
                       No complaints match the current filters.
                     </td>
                   </tr>
@@ -378,22 +476,78 @@ export default function AdminDashboard({
                       flag: c.language.toUpperCase(),
                     };
                     const initial = (c.citizen_name || "C").charAt(0).toUpperCase();
+                    const isClosed = CLOSED_SET.has(c.status);
+                    const canStartWork =
+                      c.status === "Open" ||
+                      c.status === "Department Informed" ||
+                      c.status === "Reopened";
+                    const isBusy = busyId === c.id;
+                    const accentBorder = isClosed
+                      ? "border-l-4 border-l-emerald-500/60"
+                      : c.severity === "Critical" || c.severity === "High"
+                      ? "border-l-4 border-l-orange-500"
+                      : "border-l-4 border-l-amber-400/70";
                     return (
                       <tr
                         key={c.id}
                         onClick={() => onSelectComplaint(c.id)}
-                        className="hover:bg-white/[0.06] transition cursor-pointer group"
+                        className={`hover:bg-white/[0.06] transition cursor-pointer group ${accentBorder}`}
                       >
+                        <td
+                          className="py-4 px-4 whitespace-nowrap align-top space-y-1.5"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          <div>
+                            <span
+                              className={`inline-block px-2.5 py-0.5 rounded-md text-[11px] font-bold uppercase tracking-wider border ${
+                                isClosed
+                                  ? "bg-emerald-500/15 text-emerald-300 border-emerald-400/35"
+                                  : SEVERITY_STYLES[c.severity] || ""
+                              }`}
+                            >
+                              {isClosed ? "DONE" : c.severity}
+                            </span>
+                          </div>
+                          <div className="text-[11px] text-slate-400">
+                            {(c.inflow_count || 1) > 1
+                              ? `${c.inflow_count} citizens reported`
+                              : isClosed
+                              ? "completed"
+                              : sla.label}
+                          </div>
+                          {!isClosed && (
+                            <select
+                              value={c.severity}
+                              disabled={isBusy}
+                              onChange={(e) => handleQuickSeverity(e, c, e.target.value)}
+                              className="px-2.5 py-1 rounded-lg bg-black/45 border border-white/15 text-slate-200 text-xs focus:outline-none focus:ring-1 focus:ring-cyan-400/70 cursor-pointer"
+                            >
+                              {SEVERITIES.map((s) => (
+                                <option key={s} value={s}>
+                                  {s}
+                                </option>
+                              ))}
+                            </select>
+                          )}
+                        </td>
                         <td className="py-4 px-4 whitespace-nowrap align-top">
                           <div className="font-mono font-bold text-white group-hover:text-cyan-300 transition">
                             {c.id}
                           </div>
-                          <span className="inline-block mt-1 px-2 py-0.5 rounded-full bg-white/10 text-slate-300 text-[10px] font-bold">
-                            {langMeta.flag}
+                          <span
+                            className={`inline-block mt-1 px-2 py-0.5 rounded-full text-[10px] font-medium border ${
+                              CATEGORY_BADGE_STYLES[c.category] ||
+                              "bg-slate-500/20 text-slate-300 border-slate-400/30"
+                            }`}
+                          >
+                            {c.category}
                           </span>
+                          <div className="text-[10px] text-slate-400 mt-1 font-mono">
+                            {c.area || c.ward} · {langMeta.flag}
+                          </div>
                         </td>
                         <td className="py-4 px-4 max-w-sm align-top">
-                          <div className="font-medium text-slate-100 line-clamp-1">
+                          <div className="font-medium text-slate-100 line-clamp-2">
                             {c.description}
                           </div>
                           <div className="text-xs text-slate-400 mt-1.5 flex items-center gap-2 flex-wrap">
@@ -409,71 +563,72 @@ export default function AdminDashboard({
                                 {c.duplicate_group_id}
                               </span>
                             )}
-                            {c.escalation_level > 0 && (
-                              <span className="px-2 py-0.5 rounded-full bg-red-500/20 border border-red-400/35 text-red-300 text-[10px] font-bold">
-                                L{c.escalation_level} Escalated
+                            {c.rating ? (
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-400/30 text-[10px] font-semibold">
+                                <Star className="w-2.5 h-2.5 fill-amber-400 text-amber-400" />
+                                {c.rating}/5
                               </span>
-                            )}
+                            ) : null}
                           </div>
                         </td>
                         <td className="py-4 px-4 whitespace-nowrap align-top">
                           <div className="font-semibold text-slate-100">{c.area || c.ward}</div>
-                          {c.landmark ? (
-                            <div className="text-[11px] text-slate-400 truncate max-w-[160px]">
-                              Near {c.landmark}
-                            </div>
-                          ) : null}
-                          <span
-                            className={`inline-block mt-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium border ${
-                              CATEGORY_BADGE_STYLES[c.category] ||
-                              "bg-slate-500/20 text-slate-300 border-slate-400/30"
-                            }`}
-                          >
-                            {c.category}
-                          </span>
+                          <div className="text-xs text-slate-400 truncate max-w-[190px] mt-0.5">
+                            {c.landmark ? `Near ${c.landmark}` : "Bengaluru"}
+                          </div>
                         </td>
-                        <td className="py-4 px-4 whitespace-nowrap align-top">
-                          <span
-                            className={`inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold border ${
-                              SEVERITY_STYLES[c.severity] || ""
-                            }`}
-                          >
-                            {c.severity}
-                          </span>
-                        </td>
-                        <td className="py-4 px-4 whitespace-nowrap align-top">
-                          <span
-                            className={`inline-block px-2.5 py-0.5 rounded-full text-xs font-medium border ${
-                              STATUS_STYLES[c.status] || "bg-slate-500/20 text-slate-300"
-                            }`}
-                          >
-                            {c.status}
-                          </span>
-                        </td>
-                        <td className="py-4 px-4 whitespace-nowrap align-top text-xs">
-                          {c.rating ? (
-                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-400/30 font-semibold">
-                              <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
-                              {c.rating}/5
+                        <td className="py-4 px-4 whitespace-nowrap align-top space-y-1">
+                          <div>
+                            <span
+                              className={`inline-block px-2.5 py-0.5 rounded-full text-xs font-medium border ${
+                                STATUS_STYLES[c.status] || "bg-slate-500/20 text-slate-300"
+                              }`}
+                            >
+                              {c.status}
                             </span>
-                          ) : (
-                            <span className="text-slate-500">—</span>
-                          )}
-                        </td>
-                        <td className="py-4 px-4 whitespace-nowrap align-top text-xs font-mono">
-                          <span
-                            className={`font-semibold ${
+                          </div>
+                          <div
+                            className={`text-[11px] font-mono ${
                               sla.breached
-                                ? "text-rose-400"
+                                ? "text-rose-400 font-semibold"
                                 : sla.urgent
                                 ? "text-amber-300"
-                                : c.status === "Verified"
-                                ? "text-emerald-400"
                                 : "text-slate-400"
                             }`}
                           >
                             {sla.label}
-                          </span>
+                          </div>
+                        </td>
+                        <td
+                          className="py-4 px-4 whitespace-nowrap align-top text-right"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          {isClosed ? (
+                            <span className="text-xs text-slate-500">No actions</span>
+                          ) : (
+                            <div className="inline-flex flex-col gap-1.5 items-end">
+                              {canStartWork && (
+                                <button
+                                  type="button"
+                                  disabled={isBusy}
+                                  onClick={(e) => handleQuickStatus(e, c, "In Progress")}
+                                  className="inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-white/5 hover:bg-white/15 border border-white/15 text-slate-100 text-xs font-semibold transition cursor-pointer disabled:opacity-50"
+                                >
+                                  <Play className="w-3 h-3 fill-current" />
+                                  Start work
+                                </button>
+                              )}
+                              <button
+                                type="button"
+                                disabled={isBusy}
+                                onClick={(e) => handleQuickStatus(e, c, "Completed")}
+                                className="inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/35 text-emerald-300 text-xs font-semibold transition cursor-pointer disabled:opacity-50"
+                              >
+                                <Check className="w-3.5 h-3.5" />
+                                Complete
+                              </button>
+                            </div>
+                          )}
                         </td>
                       </tr>
                     );
