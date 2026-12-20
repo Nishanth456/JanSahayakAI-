@@ -824,10 +824,9 @@ export default function CitizenPortal({
                   ? "border-l-orange-400"
                   : "border-l-cyan-400";
               return (
-                <button
+                <div
                   key={c.id}
-                  onClick={() => onSelectComplaint(c.id)}
-                  className={`group w-full text-left p-4 rounded-2xl bg-white/[0.03] border border-white/10 border-l-4 ${accentBar} hover:border-white/25 hover:bg-white/[0.07] hover:-translate-y-0.5 transition-all cursor-pointer`}
+                  className={`w-full text-left p-4 rounded-2xl bg-white/[0.03] border border-white/10 border-l-4 ${accentBar} select-text`}
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-mono text-xs font-bold px-2.5 py-0.5 rounded-full bg-white/5 border border-white/10 text-white">
@@ -850,10 +849,9 @@ export default function CitizenPortal({
                     </span>
                     <span className="inline-flex items-center gap-1 text-cyan-300">
                       {formatRelativeTime(c.created_at)}
-                      <ArrowUpRight className="w-3.5 h-3.5 opacity-0 group-hover:opacity-100 transition-opacity" />
                     </span>
                   </div>
-                </button>
+                </div>
               );
             })}
           </div>
