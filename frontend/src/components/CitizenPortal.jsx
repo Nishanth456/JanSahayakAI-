@@ -50,7 +50,7 @@ const LOCALIZED_COPY = {
     openFormBtn: "Open Complaint Form",
     simulateCallBtn: "Simulate Voice Call",
     trackerTitle: "Track Status & Leave Feedback",
-    trackerSubtitle: "Enter your Complaint ID (e.g., JSA-2026-001) or registered phone number.",
+    trackerSubtitle: "Enter your Complaint ID (e.g., JS0001) or registered phone number.",
     trackBtn: "Track Status",
     tryLookup: "Try quick lookup:",
     recentTitle: "Recent Civic Reports",
@@ -72,7 +72,7 @@ const LOCALIZED_COPY = {
     openFormBtn: "शिकायत फॉर्म खोलें",
     simulateCallBtn: "वॉयस कॉल सिमुलेट करें",
     trackerTitle: "स्थिति ट्रैक करें और फीडबैक दें",
-    trackerSubtitle: "अपनी शिकायत ID (जैसे JSA-2026-001) या पंजीकृत फोन नंबर दर्ज करें।",
+    trackerSubtitle: "अपनी शिकायत ID (जैसे JS0001) या पंजीकृत फोन नंबर दर्ज करें।",
     trackBtn: "स्थिति जांचें",
     tryLookup: "त्वरित खोज आज़माएं:",
     recentTitle: "हाल की नागरिक शिकायतें",
@@ -94,7 +94,7 @@ const LOCALIZED_COPY = {
     openFormBtn: "ఫిర్యాదు ఫారమ్ తెరవండి",
     simulateCallBtn: "వాయిస్ కాల్ సిమ్యులేట్ చేయండి",
     trackerTitle: "స్థితిని ట్రాక్ చేయండి & ఫీడ్‌బ్యాక్",
-    trackerSubtitle: "మీ ఫిర్యాదు ID (ఉదా. JSA-2026-001) లేదా ఫోన్ నంబర్ నమోదు చేయండి.",
+    trackerSubtitle: "మీ ఫిర్యాదు ID (ఉదా. JS0001) లేదా ఫోన్ నంబర్ నమోదు చేయండి.",
     trackBtn: "స్థితిని చూడండి",
     tryLookup: "త్వరిత శోధన:",
     recentTitle: "ఇటీవలి పౌర ఫిర్యాదులు",
@@ -116,7 +116,7 @@ const LOCALIZED_COPY = {
     openFormBtn: "புகார் படிவத்தைத் திற",
     simulateCallBtn: "குரல் அழைப்பை உருவகப்படுத்து",
     trackerTitle: "நிலையைக் கண்காணிக்கவும் & கருத்து",
-    trackerSubtitle: "உங்கள் புகார் ID (எ.கா. JSA-2026-001) அல்லது தொலைபேசி எண்ணை உள்ளிடவும்.",
+    trackerSubtitle: "உங்கள் புகார் ID (எ.கா. JS0001) அல்லது தொலைபேசி எண்ணை உள்ளிடவும்.",
     trackBtn: "நிலையைப் பார்",
     tryLookup: "விரைவு தேடல்:",
     recentTitle: "சமீபத்திய நகரப் புகார்கள்",
@@ -138,7 +138,7 @@ const LOCALIZED_COPY = {
     openFormBtn: "ದೂರು ಫಾರ್ಮ್ ತೆರೆಯಿರಿ",
     simulateCallBtn: "ವಾಯ್ಸ್ ಕರೆ ಸಿಮ್ಯುಲೇಟ್ ಮಾಡಿ",
     trackerTitle: "ಸ್ಥಿತಿ ಟ್ರ್ಯಾಕ್ ಮಾಡಿ & ಪ್ರತಿಕ್ರಿಯೆ",
-    trackerSubtitle: "ನಿಮ್ಮ ದೂರು ID (ಉದಾ. JSA-2026-001) ಅಥವಾ ಫೋನ್ ಸಂಖ್ಯೆ ನಮೂದಿಸಿ.",
+    trackerSubtitle: "ನಿಮ್ಮ ದೂರು ID (ಉದಾ. JS0001) ಅಥವಾ ಫೋನ್ ಸಂಖ್ಯೆ ನಮೂದಿಸಿ.",
     trackBtn: "ಸ್ಥಿತಿ ನೋಡಿ",
     tryLookup: "ತ್ವರಿತ ಹುಡುಕಾಟ:",
     recentTitle: "ಇತ್ತೀಚಿನ ನಾಗರಿಕ ವರದಿಗಳು",
@@ -561,7 +561,7 @@ export default function CitizenPortal({
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="JSA-2026-006 or +919876543215"
+                placeholder="JS0011 or +919876543215"
                 className="w-full pl-11 pr-4 py-2.5 bg-transparent text-white placeholder-slate-400 focus:outline-none text-sm font-mono"
               />
             </div>
@@ -762,7 +762,10 @@ export default function CitizenPortal({
             <div className="flex flex-wrap items-center gap-2 text-xs text-slate-400 pt-1">
               <HelpCircle className="w-4 h-4 text-cyan-400" />
               {copy.tryLookup}
-              {["JSA-2026-006", "JSA-2026-001", "JSA-2026-010"].map((sample) => (
+              {(complaints.length > 0
+                ? complaints.slice(0, 3).map((c) => c.id)
+                : ["JS0011", "JS0008", "JS0002"]
+              ).map((sample) => (
                 <button
                   key={sample}
                   type="button"

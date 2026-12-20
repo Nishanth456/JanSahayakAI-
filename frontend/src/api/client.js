@@ -121,7 +121,7 @@ export async function trackComplaint(query) {
   const q = String(query || "").trim();
   if (!q) throw new Error("Please enter a Complaint ID or phone number.");
 
-  const isPhone = !q.toUpperCase().startsWith("JSA-") && /\d{7,}/.test(q);
+  const isPhone = !q.toUpperCase().startsWith("JS") && /\d{7,}/.test(q);
   if (USE_MOCK) {
     const match = mockStore.find((c) =>
       isPhone
@@ -168,7 +168,7 @@ export async function createComplaint(payload) {
       existing[0].duplicate_group_id = duplicateGroupId;
     }
 
-    const id = `JSA-2026-${String(nextMockSeq++).padStart(3, "0")}`;
+    const id = `JS${String(nextMockSeq++).padStart(4, "0")}`;
     const now = new Date().toISOString();
     const record = {
       id,

@@ -173,18 +173,16 @@ def find_duplicate_group(
 
 
 def generate_complaint_id(db: Session) -> str:
-    year = utcnow().year
-    prefix = f"JSA-{year}-"
     existing_ids = [
         row[0]
-        for row in db.query(Complaint.id).filter(Complaint.id.like(f"{prefix}%")).all()
+        for row in db.query(Complaint.id).filter(Complaint.id.like("JS%")).all()
     ]
     max_seq = 0
     for cid in existing_ids:
-        tail = cid.replace(prefix, "")
-        if tail.isdigit():
-            max_seq = max(max_seq, int(tail))
-    return f"{prefix}{max_seq + 1:03d}"
+        match = re.search(r"(\d+)$", cid)
+        if match:
+            max_seq = max(max_seq, int(match.group(1)))
+    return f"JS{max_seq + 1:04d}"
 
 
 def create_complaint_record(

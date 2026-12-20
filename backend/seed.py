@@ -27,7 +27,7 @@ def seed_database() -> None:
 
         sample_complaints = [
             {
-                "id": "JSA-2026-001",
+                "id": "JS0001",
                 "citizen_name": "Ramesh Kumar",
                 "phone": "+919876543210",
                 "language": "kn",
@@ -47,7 +47,7 @@ def seed_database() -> None:
                 "created_at": now - timedelta(hours=14),
             },
             {
-                "id": "JSA-2026-002",
+                "id": "JS0002",
                 "citizen_name": "Lakshmi Devi",
                 "phone": "+919876543211",
                 "language": "te",
@@ -67,7 +67,7 @@ def seed_database() -> None:
                 "created_at": now - timedelta(hours=6),
             },
             {
-                "id": "JSA-2026-003",
+                "id": "JS0003",
                 "citizen_name": "Priya Sharma",
                 "phone": "+919876543212",
                 "language": "hi",
@@ -87,7 +87,7 @@ def seed_database() -> None:
                 "created_at": now - timedelta(hours=12),
             },
             {
-                "id": "JSA-2026-004",
+                "id": "JS0004",
                 "citizen_name": "Suresh Nair",
                 "phone": "+919876543213",
                 "language": "en",
@@ -107,7 +107,7 @@ def seed_database() -> None:
                 "created_at": now - timedelta(hours=27),
             },
             {
-                "id": "JSA-2026-005",
+                "id": "JS0005",
                 "citizen_name": "Karthik Reddy",
                 "phone": "+919876543214",
                 "language": "ta",
@@ -128,7 +128,7 @@ def seed_database() -> None:
                 "created_at": now - timedelta(days=2),
             },
             {
-                "id": "JSA-2026-006",
+                "id": "JS0006",
                 "citizen_name": "Anita Verma",
                 "phone": "+919876543215",
                 "language": "hi",
@@ -148,7 +148,7 @@ def seed_database() -> None:
                 "created_at": now - timedelta(hours=20),
             },
             {
-                "id": "JSA-2026-007",
+                "id": "JS0007",
                 "citizen_name": "Arjun Rao",
                 "phone": "+919876543216",
                 "language": "en",
@@ -168,7 +168,7 @@ def seed_database() -> None:
                 "created_at": now - timedelta(hours=18),
             },
             {
-                "id": "JSA-2026-008",
+                "id": "JS0008",
                 "citizen_name": "Meena Kumari",
                 "phone": "+919876543217",
                 "language": "kn",
@@ -188,7 +188,7 @@ def seed_database() -> None:
                 "created_at": now - timedelta(hours=4),
             },
             {
-                "id": "JSA-2026-009",
+                "id": "JS0009",
                 "citizen_name": "Vikram Patel",
                 "phone": "+919876543218",
                 "language": "en",
@@ -209,7 +209,7 @@ def seed_database() -> None:
                 "created_at": now - timedelta(days=3),
             },
             {
-                "id": "JSA-2026-010",
+                "id": "JS0010",
                 "citizen_name": "Deepa Krishnan",
                 "phone": "+919876543219",
                 "language": "ta",
@@ -230,7 +230,7 @@ def seed_database() -> None:
                 "created_at": now - timedelta(days=2, hours=4),
             },
             {
-                "id": "JSA-2026-011",
+                "id": "JS0011",
                 "citizen_name": "Farhan Ali",
                 "phone": "+919876543220",
                 "language": "hi",
@@ -250,7 +250,7 @@ def seed_database() -> None:
                 "created_at": now - timedelta(hours=4),
             },
             {
-                "id": "JSA-2026-012",
+                "id": "JS0012",
                 "citizen_name": "Savitri Bai",
                 "phone": "+919876543221",
                 "language": "te",
@@ -299,24 +299,24 @@ def seed_database() -> None:
             [
                 CallLog(
                     execution_id="seed-exec-001",
-                    complaint_id="JSA-2026-001",
+                    complaint_id="JS0001",
                     direction="inbound",
                     language="kn",
                     transcript=(
                         "Agent: ನಮಸ್ಕಾರ! ಜನಸಹಾಯಕ್ AI ಗೆ ಸ್ವಾಗತ. ನಿಮ್ಮ ಸಮಸ್ಯೆ ಏನು?\n"
                         "Customer: ಕೋರಮಂಗಲ 4ನೇ ಬ್ಲಾಕ್‌ನಲ್ಲಿ ಎರಡು ದಿನಗಳಿಂದ ಕುಡಿಯುವ ನೀರಿನ ಪೈಪ್ ಸೋರುತ್ತಿದೆ.\n"
-                        "Agent: ನಿಮ್ಮ ದೂರು ದಾಖಲಾಗಿದೆ. ದೂರು ID: JSA-2026-001."
+                        "Agent: ನಿಮ್ಮ ದೂರು ದಾಖಲಾಗಿದೆ. ದೂರು ID: JS0001."
                     ),
                     outcome="registered",
                     created_at=now - timedelta(hours=14),
                 ),
                 CallLog(
                     execution_id="seed-exec-010",
-                    complaint_id="JSA-2026-010",
+                    complaint_id="JS0010",
                     direction="outbound",
                     language="ta",
                     transcript=(
-                        "Agent: வணக்கம் தீபா. மாரத்தஹள்ளி குப்பை சேகரிப்பு புகார் JSA-2026-010 சரிசெய்யப்பட்டதா?\n"
+                        "Agent: வணக்கம் தீபா. மாரத்தஹள்ளி குப்பை சேகரிப்பு புகார் JS0010 சரிசெய்யப்பட்டதா?\n"
                         "Customer: இல்லை, இன்னும் குப்பை எடுக்கவில்லை.\n"
                         "Agent: மன்னிக்கவும். உங்கள் புகாரை மீண்டும் திறந்து மேலதிகாரிக்கு அனுப்புகிறேன்."
                     ),

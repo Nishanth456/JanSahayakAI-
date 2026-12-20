@@ -39,7 +39,7 @@ export const STATUSES = [
 
 export const mockComplaints = [
   {
-    id: "JSA-2026-001",
+    id: "JS0001",
     citizen_name: "Ramesh Kumar",
     phone: "+919876543210",
     language: "te",
@@ -60,7 +60,7 @@ export const mockComplaints = [
     status_history: [
       {
         id: 101,
-        complaint_id: "JSA-2026-001",
+        complaint_id: "JS0001",
         old_status: null,
         new_status: "Open",
         remarks: "Complaint registered via JanSahayak AI inbound voice call (Telugu).",
@@ -68,7 +68,7 @@ export const mockComplaints = [
       },
       {
         id: 102,
-        complaint_id: "JSA-2026-001",
+        complaint_id: "JS0001",
         old_status: "Open",
         new_status: "In Progress",
         remarks: "Assigned to Water Supply field team.",
@@ -79,11 +79,11 @@ export const mockComplaints = [
       {
         id: 201,
         execution_id: "seed-exec-001",
-        complaint_id: "JSA-2026-001",
+        complaint_id: "JS0001",
         direction: "inbound",
         language: "te",
         transcript:
-          "Agent: Hello! Welcome to JanSahayak AI. How can I help you today?\nCustomer: A drinking water pipe has been leaking on Ward 12 Main Road for two days. The road is completely flooded.\nAgent: Your complaint has been registered and routed to Water Supply. Your Complaint ID is JSA-2026-001.",
+          "Agent: Hello! Welcome to JanSahayak AI. How can I help you today?\nCustomer: A drinking water pipe has been leaking on Ward 12 Main Road for two days. The road is completely flooded.\nAgent: Your complaint has been registered and routed to Water Supply. Your Complaint ID is JS0001.",
         recording_url: null,
         outcome: "registered",
         created_at: hoursAgo(14),
@@ -91,7 +91,7 @@ export const mockComplaints = [
     ],
   },
   {
-    id: "JSA-2026-002",
+    id: "JS0002",
     citizen_name: "Lakshmi Devi",
     phone: "+919876543211",
     language: "te",
@@ -112,7 +112,7 @@ export const mockComplaints = [
     status_history: [
       {
         id: 103,
-        complaint_id: "JSA-2026-002",
+        complaint_id: "JS0002",
         old_status: null,
         new_status: "Open",
         remarks: "Auto-linked to existing incident INC-W12-WATER.",
@@ -122,7 +122,7 @@ export const mockComplaints = [
     call_logs: [],
   },
   {
-    id: "JSA-2026-003",
+    id: "JS0003",
     citizen_name: "Priya Sharma",
     phone: "+919876543212",
     language: "hi",
@@ -142,7 +142,7 @@ export const mockComplaints = [
     status_history: [
       {
         id: 104,
-        complaint_id: "JSA-2026-003",
+        complaint_id: "JS0003",
         old_status: null,
         new_status: "Open",
         remarks: "Complaint registered via JanSahayak AI.",
@@ -152,7 +152,7 @@ export const mockComplaints = [
     call_logs: [],
   },
   {
-    id: "JSA-2026-004",
+    id: "JS0004",
     citizen_name: "Suresh Nair",
     phone: "+919876543213",
     language: "en",
@@ -172,7 +172,7 @@ export const mockComplaints = [
     status_history: [
       {
         id: 105,
-        complaint_id: "JSA-2026-004",
+        complaint_id: "JS0004",
         old_status: null,
         new_status: "Open",
         remarks: "Complaint registered via JanSahayak AI.",
@@ -180,7 +180,7 @@ export const mockComplaints = [
       },
       {
         id: 106,
-        complaint_id: "JSA-2026-004",
+        complaint_id: "JS0004",
         old_status: "Open",
         new_status: "Escalated",
         remarks: "SLA breached by 3 hours. Escalated to Senior Roads Engineer.",
@@ -190,7 +190,7 @@ export const mockComplaints = [
     call_logs: [],
   },
   {
-    id: "JSA-2026-005",
+    id: "JS0005",
     citizen_name: "Karthik Reddy",
     phone: "+919876543214",
     language: "ta",
@@ -211,7 +211,7 @@ export const mockComplaints = [
     status_history: [
       {
         id: 107,
-        complaint_id: "JSA-2026-005",
+        complaint_id: "JS0005",
         old_status: null,
         new_status: "Open",
         remarks: "Complaint registered via JanSahayak AI.",
@@ -219,7 +219,7 @@ export const mockComplaints = [
       },
       {
         id: 108,
-        complaint_id: "JSA-2026-005",
+        complaint_id: "JS0005",
         old_status: "Open",
         new_status: "Resolved - Pending Verification",
         remarks: "Bulb replacement completed by crew.",
@@ -227,7 +227,7 @@ export const mockComplaints = [
       },
       {
         id: 109,
-        complaint_id: "JSA-2026-005",
+        complaint_id: "JS0005",
         old_status: "Resolved - Pending Verification",
         new_status: "Verified",
         remarks: "Citizen confirmed fix via outbound AI verification call.",
@@ -237,7 +237,7 @@ export const mockComplaints = [
     call_logs: [],
   },
   {
-    id: "JSA-2026-006",
+    id: "JS0006",
     citizen_name: "Anita Verma",
     phone: "+919876543215",
     language: "hi",
@@ -257,7 +257,7 @@ export const mockComplaints = [
     status_history: [
       {
         id: 110,
-        complaint_id: "JSA-2026-006",
+        complaint_id: "JS0006",
         old_status: null,
         new_status: "Open",
         remarks: "Complaint registered via JanSahayak AI.",
@@ -265,7 +265,7 @@ export const mockComplaints = [
       },
       {
         id: 111,
-        complaint_id: "JSA-2026-006",
+        complaint_id: "JS0006",
         old_status: "Open",
         new_status: "Resolved - Pending Verification",
         remarks: "Sanitation team cleared drain. Awaiting citizen confirmation.",
@@ -275,7 +275,7 @@ export const mockComplaints = [
     call_logs: [],
   },
   {
-    id: "JSA-2026-007",
+    id: "JS0007",
     citizen_name: "Arjun Rao",
     phone: "+919876543216",
     language: "en",
@@ -295,7 +295,7 @@ export const mockComplaints = [
     status_history: [
       {
         id: 112,
-        complaint_id: "JSA-2026-007",
+        complaint_id: "JS0007",
         old_status: null,
         new_status: "Open",
         remarks: "Complaint registered via JanSahayak AI.",
@@ -303,7 +303,7 @@ export const mockComplaints = [
       },
       {
         id: 113,
-        complaint_id: "JSA-2026-007",
+        complaint_id: "JS0007",
         old_status: "Open",
         new_status: "In Progress",
         remarks: "Valve inspection scheduled.",
@@ -313,7 +313,7 @@ export const mockComplaints = [
     call_logs: [],
   },
   {
-    id: "JSA-2026-008",
+    id: "JS0008",
     citizen_name: "Meena Kumari",
     phone: "+919876543217",
     language: "hi",
@@ -333,7 +333,7 @@ export const mockComplaints = [
     status_history: [
       {
         id: 114,
-        complaint_id: "JSA-2026-008",
+        complaint_id: "JS0008",
         old_status: null,
         new_status: "Open",
         remarks: "Complaint registered via JanSahayak AI.",
@@ -343,7 +343,7 @@ export const mockComplaints = [
     call_logs: [],
   },
   {
-    id: "JSA-2026-009",
+    id: "JS0009",
     citizen_name: "Vikram Patel",
     phone: "+919876543218",
     language: "en",
@@ -364,7 +364,7 @@ export const mockComplaints = [
     status_history: [
       {
         id: 115,
-        complaint_id: "JSA-2026-009",
+        complaint_id: "JS0009",
         old_status: null,
         new_status: "Open",
         remarks: "Complaint registered via JanSahayak AI.",
@@ -372,7 +372,7 @@ export const mockComplaints = [
       },
       {
         id: 116,
-        complaint_id: "JSA-2026-009",
+        complaint_id: "JS0009",
         old_status: "Open",
         new_status: "Verified",
         remarks: "Fixed within a day. Confirmed by citizen.",
@@ -382,7 +382,7 @@ export const mockComplaints = [
     call_logs: [],
   },
   {
-    id: "JSA-2026-010",
+    id: "JS0010",
     citizen_name: "Deepa Krishnan",
     phone: "+919876543219",
     language: "ta",
@@ -404,7 +404,7 @@ export const mockComplaints = [
     status_history: [
       {
         id: 117,
-        complaint_id: "JSA-2026-010",
+        complaint_id: "JS0010",
         old_status: null,
         new_status: "Open",
         remarks: "Complaint registered via JanSahayak AI.",
@@ -412,7 +412,7 @@ export const mockComplaints = [
       },
       {
         id: 118,
-        complaint_id: "JSA-2026-010",
+        complaint_id: "JS0010",
         old_status: "Resolved - Pending Verification",
         new_status: "Reopened",
         remarks: "Citizen reported garbage still not collected during outbound verification.",
@@ -423,11 +423,11 @@ export const mockComplaints = [
       {
         id: 202,
         execution_id: "seed-exec-010",
-        complaint_id: "JSA-2026-010",
+        complaint_id: "JS0010",
         direction: "outbound",
         language: "ta",
         transcript:
-          "Agent: Hello Deepa, has your garbage collection complaint JSA-2026-010 in Ward 5 been resolved?\nCustomer: No, the garbage still has not been collected.\nAgent: I apologize. I am reopening your complaint and escalating it to the senior officer immediately.",
+          "Agent: Hello Deepa, has your garbage collection complaint JS0010 in Ward 5 been resolved?\nCustomer: No, the garbage still has not been collected.\nAgent: I apologize. I am reopening your complaint and escalating it to the senior officer immediately.",
         recording_url: null,
         outcome: "reopened",
         created_at: hoursAgo(5),
@@ -435,7 +435,7 @@ export const mockComplaints = [
     ],
   },
   {
-    id: "JSA-2026-011",
+    id: "JS0011",
     citizen_name: "Farhan Ali",
     phone: "+919876543220",
     language: "hi",
@@ -455,7 +455,7 @@ export const mockComplaints = [
     status_history: [
       {
         id: 119,
-        complaint_id: "JSA-2026-011",
+        complaint_id: "JS0011",
         old_status: null,
         new_status: "Open",
         remarks: "Complaint registered with Critical severity.",
@@ -463,7 +463,7 @@ export const mockComplaints = [
       },
       {
         id: 120,
-        complaint_id: "JSA-2026-011",
+        complaint_id: "JS0011",
         old_status: "Open",
         new_status: "In Progress",
         remarks: "Emergency crew dispatched with safety barricades.",
@@ -473,7 +473,7 @@ export const mockComplaints = [
     call_logs: [],
   },
   {
-    id: "JSA-2026-012",
+    id: "JS0012",
     citizen_name: "Savitri Bai",
     phone: "+919876543221",
     language: "te",
@@ -493,7 +493,7 @@ export const mockComplaints = [
     status_history: [
       {
         id: 121,
-        complaint_id: "JSA-2026-012",
+        complaint_id: "JS0012",
         old_status: null,
         new_status: "Open",
         remarks: "Complaint registered via JanSahayak AI.",

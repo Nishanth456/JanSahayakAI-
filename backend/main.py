@@ -53,6 +53,22 @@ def _ensure_sqlite_migrations() -> None:
                 "ELSE ward END"
             )
         )
+        # Migrate legacy JSA-YYYY-NNN IDs to compact JS0NNN format
+        legacy_rows = conn.execute(
+            text("SELECT id FROM complaints WHERE id LIKE 'JSA-%'")
+        ).fetchall()
+        for (old_id,) in legacy_rows:
+            tail = old_id.split("-")[-1]
+            if tail.isdigit():
+                new_id = f"JS{int(tail):04d}"
+                exists = conn.execute(
+                    text("SELECT 1 FROM complaints WHERE id = :new_id"),
+                    {"new_id": new_id},
+                ).fetchone()
+                if not exists:
+                    conn.execute(text("UPDATE status_history SET complaint_id = :new_id WHERE complaint_id = :old_id"), {"new_id": new_id, "old_id": old_id})
+                    conn.execute(text("UPDATE call_logs SET complaint_id = :new_id WHERE complaint_id = :old_id"), {"new_id": new_id, "old_id": old_id})
+                    conn.execute(text("UPDATE complaints SET id = :new_id WHERE id = :old_id"), {"new_id": new_id, "old_id": old_id})
 
 
 async def _daily_checkin_loop() -> None:
