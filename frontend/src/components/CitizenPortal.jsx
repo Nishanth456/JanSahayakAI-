@@ -296,7 +296,7 @@ export default function CitizenPortal({
     }
   }
 
-  const recentComplaints = complaints.slice(0, 5);
+  const recentComplaints = complaints.slice(0, 3);
   const showFeedbackCard =
     trackedResult && trackedResult.status !== "Verified";
 
