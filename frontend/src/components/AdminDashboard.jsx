@@ -26,6 +26,7 @@ import {
   formatRelativeTime,
   getSlaInfo,
 } from "../utils/formatters";
+import BengaluruCityMap from "./BengaluruCityMap";
 import TiltCard from "./TiltCard";
 import WardClusterGrid from "./WardClusterGrid";
 
@@ -314,7 +315,13 @@ export default function AdminDashboard({
         </div>
       </section>
 
-      {/* Sub-tabs: Table vs Ward Cluster Grid */}
+      {/* City Map of Active Issues */}
+      <BengaluruCityMap
+        complaints={complaints}
+        onSelectComplaint={onSelectComplaint}
+      />
+
+      {/* Sub-tabs: Table vs Area Cluster Grid */}
       <div className="flex items-center justify-between gap-4 border-b border-white/10 pb-3.5">
         <div className="inline-flex items-center gap-1.5 bg-black/30 p-1 rounded-full border border-white/10">
           <button
