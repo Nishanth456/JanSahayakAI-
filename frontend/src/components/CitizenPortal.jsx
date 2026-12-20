@@ -328,28 +328,6 @@ export default function CitizenPortal({
               {copy.subtitle}
             </p>
 
-            {/* Decorative Lifecycle Flow Strip */}
-            <div className="grid grid-cols-3 gap-2.5 max-w-xl pt-1">
-              {[
-                { step: "01", title: "Voice / Web", sub: "5 Languages" },
-                { step: "02", title: "AI Route", sub: "Dedup + SLA" },
-                { step: "03", title: "Call Verify", sub: "Citizen Rating" },
-              ].map((item) => (
-                <div
-                  key={item.step}
-                  className="rounded-2xl bg-white/[0.035] border border-white/10 px-3.5 py-2.5 backdrop-blur-md"
-                >
-                  <div className="font-mono text-[10px] font-bold text-cyan-300">
-                    STEP {item.step}
-                  </div>
-                  <div className="text-xs sm:text-sm font-bold text-white mt-0.5">
-                    {item.title}
-                  </div>
-                  <div className="text-[11px] text-slate-400">{item.sub}</div>
-                </div>
-              ))}
-            </div>
-
             {/* Language Selector */}
             <div className="pt-1">
               <div className="text-[11px] font-bold uppercase tracking-[0.16em] text-slate-400 mb-3">
