@@ -2,10 +2,10 @@ const hoursAgo = (h) => new Date(Date.now() - h * 3600 * 1000).toISOString();
 const hoursFromNow = (h) => new Date(Date.now() + h * 3600 * 1000).toISOString();
 
 export const DEPARTMENTS = [
-  { id: 1, name: "Water Supply", ward: "Ward 12", contact_number: "+919000001001" },
-  { id: 2, name: "Sanitation", ward: "Ward 8", contact_number: "+919000001002" },
-  { id: 3, name: "Roads", ward: "Ward 5", contact_number: "+919000001003" },
-  { id: 4, name: "Streetlights", ward: "Ward 3", contact_number: "+919000001004" },
+  { id: 1, name: "Water Supply", ward: "Ward 12", contact_number: "+917842642651" },
+  { id: 2, name: "Sanitation", ward: "Ward 8", contact_number: "+917842642651" },
+  { id: 3, name: "Roads", ward: "Ward 5", contact_number: "+917842642651" },
+  { id: 4, name: "Streetlights", ward: "Ward 3", contact_number: "+917842642651" },
 ];
 
 export const BANGALORE_AREAS = [

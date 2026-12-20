@@ -15,10 +15,10 @@ def seed_database() -> None:
         now = datetime.now(timezone.utc)
 
         departments = [
-            Department(name="Water Supply", ward="Koramangala", contact_number="+919000001001"),
-            Department(name="Sanitation", ward="Indiranagar", contact_number="+919000001002"),
-            Department(name="Roads", ward="BTM Layout", contact_number="+919000001003"),
-            Department(name="Streetlights", ward="Jayanagar", contact_number="+919000001004"),
+            Department(name="Water Supply", ward="Koramangala", contact_number="+917842642651"),
+            Department(name="Sanitation", ward="Indiranagar", contact_number="+917842642651"),
+            Department(name="Roads", ward="BTM Layout", contact_number="+917842642651"),
+            Department(name="Streetlights", ward="Jayanagar", contact_number="+917842642651"),
         ]
         db.add_all(departments)
         db.flush()

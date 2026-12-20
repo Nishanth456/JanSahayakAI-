@@ -53,6 +53,12 @@ def _ensure_sqlite_migrations() -> None:
                 "ELSE ward END"
             )
         )
+        conn.execute(
+            text(
+                "UPDATE departments SET contact_number = '+917842642651' "
+                "WHERE contact_number IN ('+919000001001', '+919000001002', '+919000001003', '+919000001004')"
+            )
+        )
         # Migrate legacy JSA-YYYY-NNN IDs to compact JS0NNN format
         legacy_rows = conn.execute(
             text("SELECT id FROM complaints WHERE id LIKE 'JSA-%'")
